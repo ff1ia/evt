@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVT | For education</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #06080c;
+      --surface: #0d111a;
+      --surface-2: #141b29;
+      --surface-3: #1b2436;
+      --gold: #f59e0b;
+      --gold-bright: #fcd34d;
+      --gold-ink: #07090d;
+      --gold-border: rgba(251, 191, 36, 0.36);
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --sky: #38bdf8;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.52);
+    }
+
+    [data-theme="light"] .header { background: rgba(238, 242, 247, 0.9); }
+    [data-theme="light"] {
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --surface-3: #e2e8f0;
+      --gold: #d97706;
+      --gold-bright: #b45309;
+      --gold-ink: #ffffff;
+      --gold-border: rgba(180, 83, 9, 0.32);
+      --line: rgba(15, 23, 42, 0.1);
+      --text: #0f172a;
+      --muted: #475569;
+      --emerald: #059669;
+      --rose: #e11d48;
+      --sky: #0284c7;
+      --shadow-card: 0 14px 34px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { min-height: 100%; }
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background:
+        radial-gradient(ellipse 70% 45% at 50% -8%, rgba(245, 158, 11, 0.13), transparent 65%),
+        radial-gradient(circle at 88% 20%, rgba(56, 189, 248, 0.06), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* Splash Screen: EVT Logo + small subtext "للتعليم والتطوير" */
+    #evtSplash {
+      position: fixed; inset: 0; z-index: 9999;
+      display: grid; place-items: center;
+      background: radial-gradient(circle at center, #141a29 0%, #05070b 78%);
+      transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.45s ease;
+    }
+    #evtSplash.done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      will-change: transform, opacity;
+      animation: splashSequence 3.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .splash-ring {
+      position: relative; width: 112px; height: 112px; border-radius: 30px;
+      display: grid; place-items: center;
+      background: linear-gradient(145deg, var(--gold-bright), var(--gold));
+      color: var(--gold-ink); font-family: 'Inter', sans-serif; font-weight: 900; font-size: 38px; letter-spacing: -1px;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.25), 0 22px 60px rgba(245, 158, 11, 0.38);
+      animation: logoFloat 1.15s ease-in-out 0.55s 2 alternate;
+    }
+    .splash-ring::after {
+      content: ''; position: absolute; inset: -7px; border-radius: 36px;
+      border: 2px solid rgba(251, 191, 36, 0.5);
+      animation: ringPulse 1.4s ease-out 0.3s 2;
+    }
+    .splash-sub {
+      font-size: 13px; font-weight: 700; letter-spacing: 0.4px;
+      color: #e2e8f0; opacity: 0.94;
+    }
+    @keyframes splashSequence {
+      0%   { opacity: 0; transform: translateY(-48vh) scale(0.88); }
+      18%  { opacity: 1; transform: translateY(22px) scale(1.03); }
+      24%  { opacity: 1; transform: translateY(14px) scale(1); }
+      82%  { opacity: 1; transform: translateY(14px) scale(1); }
+      100% { opacity: 0; transform: translateY(56vh) scale(0.92); }
+    }
+    @keyframes logoFloat {
+      from { transform: translateY(0) scale(1); }
+      to   { transform: translateY(-6px) scale(1.05); }
+    }
+    @keyframes ringPulse {
+      0%   { opacity: 0.75; transform: scale(0.96); }
+      100% { opacity: 0; transform: scale(1.22); }
+    }
+
+    /* Header */
+    .header {
+      position: sticky; top: 0; z-index: 60;
+      backdrop-filter: blur(18px);
+      background: rgba(6, 8, 12, 0.88);
+      border-bottom: 1px solid var(--line);
+    }
+    .header-inner {
+      max-width: 1220px; margin: 0 auto; padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; cursor: pointer; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(145deg, var(--gold-bright), var(--gold));
+      color: var(--gold-ink); font-family: 'Inter', sans-serif; font-weight: 900; font-size: 15px;
+      display: grid; place-items: center; border: 1.5px solid rgba(255,255,255,0.28);
+      transition: transform 0.28s var(--ease-spring);
+    }
+    .brand:hover .brand-logo { transform: rotate(-5deg) scale(1.06); }
+    .brand-title { font-weight: 900; font-size: 17px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+
+    /* Animated Pill Navigation */
+    .nav-pill {
+      position: relative; display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+      background: var(--surface); padding: 5px; border-radius: 16px; border: 1px solid var(--line);
+    }
+    .nav-item {
+      position: relative; overflow: hidden;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 14px; border-radius: 12px; border: 1px solid transparent;
+      background: transparent; color: var(--muted);
+      font-family: inherit; font-weight: 800; font-size: 13px; cursor: pointer;
+      transition: color 0.22s var(--ease-spring), background 0.25s var(--ease-spring), transform 0.16s var(--ease-spring);
+    }
+    .nav-item:hover { color: var(--text); background: var(--surface-2); transform: translateY(-1px); }
+    .nav-item:active { transform: scale(0.96); }
+    .nav-item.active {
+      color: var(--gold-ink);
+      background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.28);
+    }
+
+    /* Artist-grade Tactile Buttons with Ripple + Shine */
+    .btn {
+      position: relative; overflow: hidden; isolation: isolate;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 18px; border-radius: 14px; border: 1.5px solid var(--gold-border);
+      font-family: inherit; font-weight: 800; font-size: 14px; cursor: pointer;
+      transition: transform 0.2s var(--ease-spring), box-shadow 0.25s var(--ease-spring), border-color 0.2s ease, filter 0.2s ease;
+    }
+    .btn::before {
+      content: ''; position: absolute; inset: 0; z-index: -1;
+      background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.28) 50%, transparent 80%);
+      transform: translateX(-130%) skewX(-18deg);
+      transition: transform 0.6s var(--ease-spring);
+    }
+    .btn:hover::before { transform: translateX(130%) skewX(-18deg); }
+    .btn:hover { transform: translateY(-2px); border-color: var(--gold-bright); }
+    .btn:active { transform: translateY(1px) scale(0.97); }
+
+    .btn-gold {
+      background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+      color: var(--gold-ink); border-color: rgba(255,255,255,0.28);
+      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.28);
+    }
+    .btn-surface {
+      background: var(--surface-2); color: var(--text); border-color: var(--line);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+    .btn-emerald {
+      background: linear-gradient(180deg, #34d399, var(--emerald));
+      color: #03261d; border-color: transparent;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.24);
+    }
+    .btn-sm { padding: 8px 13px; font-size: 12px; border-radius: 11px; }
+
+    .ripple {
+      position: absolute; border-radius: 50%; pointer-events: none;
+      background: rgba(255, 255, 255, 0.42);
+      transform: scale(0); animation: rippleAnim 0.55s ease-out forwards;
+    }
+    @keyframes rippleAnim {
+      to { transform: scale(3.4); opacity: 0; }
+    }
+
+    /* Layout & Section Entrance */
+    .container { max-width: 1220px; margin: 0 auto; padding: 24px 18px 56px; }
+    section { animation: secIn 0.36s var(--ease-spring) both; }
+    @keyframes secIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface); border: 1.5px solid var(--line);
+      border-radius: 24px; padding: 22px; box-shadow: var(--shadow-card);
+      transition: border-color 0.25s ease, transform 0.25s var(--ease-spring);
+    }
+    .card-gold { border-color: var(--gold-border); }
+
+    .grid-hero { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 920px) {
+      .grid-hero, .grid-2 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; border: 1px solid var(--gold-border);
+      background: rgba(245, 158, 11, 0.12); color: var(--gold-bright);
+    }
+    .chip.ok { border-color: rgba(16,185,129,0.35); background: rgba(16,185,129,0.12); color: var(--emerald); }
+    .chip.bad { border-color: rgba(244,63,94,0.35); background: rgba(244,63,94,0.12); color: var(--rose); }
+    .chip.sky { border-color: rgba(56,189,248,0.35); background: rgba(56,189,248,0.12); color: var(--sky); }
+
+    .bar { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; border: 1px solid var(--line); }
+    .bar > div { height: 100%; background: linear-gradient(90deg, var(--gold-bright), var(--emerald)); transition: width 0.45s var(--ease-spring); }
+
+    /* Level Drawer (outside quiz card) */
+    .drawer {
+      margin-top: 14px; padding: 14px; border-radius: 18px;
+      background: var(--surface-2); border: 1px solid var(--gold-border);
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+      animation: secIn 0.28s var(--ease-spring) both;
+    }
+    @media (max-width: 760px) { .drawer { grid-template-columns: repeat(2, 1fr); } }
+    .lvl-tile {
+      padding: 12px; border-radius: 14px; border: 1.5px solid var(--line);
+      background: var(--surface); color: var(--text); text-align: right; cursor: pointer;
+      font-family: inherit; transition: transform 0.18s var(--ease-spring), border-color 0.2s ease;
+    }
+    .lvl-tile:hover { transform: translateY(-2px); border-color: var(--gold-bright); }
+    .lvl-tile.active { border-color: var(--gold-bright); background: rgba(245, 158, 11, 0.15); }
+    .lvl-tile.locked { opacity: 0.48; cursor: not-allowed; }
+
+    /* Quiz Stage */
+    .stage {
+      text-align: center; padding: 32px 18px; border-radius: 22px;
+      background: var(--surface-2); border: 1.5px solid var(--line); margin: 16px 0;
+    }
+    .word-en {
+      font-family: 'Inter', sans-serif; direction: ltr;
+      font-size: clamp(34px, 6vw, 54px); font-weight: 900; color: var(--gold-bright);
+    }
+    .quran-ayah { font-family: 'Amiri', serif; font-size: clamp(24px, 4vw, 35px); line-height: 2.15; }
+
+    .input {
+      width: 100%; padding: 14px 16px; border-radius: 14px;
+      border: 1.5px solid var(--line); background: var(--surface-2);
+      color: var(--text); font-family: inherit; font-size: 16px; outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .input:focus { border-color: var(--gold-bright); box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.16); }
+
+    .opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; margin-top: 14px; }
+    @media (max-width: 640px) { .opts { grid-template-columns: 1fr; } }
+    .opt {
+      padding: 14px 16px; border-radius: 15px; border: 1.5px solid var(--line);
+      background: var(--surface-2); color: var(--text); font-family: inherit; font-weight: 800;
+      text-align: right; cursor: pointer;
+      transition: transform 0.18s var(--ease-spring), border-color 0.2s ease, background 0.2s ease;
+    }
+    .opt:hover { transform: translateY(-2px); border-color: var(--gold-bright); }
+    .opt:active { transform: scale(0.98); }
+    .opt.ok { border-color: var(--emerald); background: rgba(16,185,129,0.16); color: var(--emerald); }
+    .opt.bad { border-color: var(--rose); background: rgba(244,63,94,0.16); color: var(--rose); }
+
+    .fb { margin-top: 14px; padding: 14px 16px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--surface-2); animation: secIn 0.25s var(--ease-spring) both; }
+    .fb.ok { border-color: var(--emerald); background: rgba(16,185,129,0.12); }
+    .fb.bad { border-color: var(--rose); background: rgba(244,63,94,0.12); }
+
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; max-width: 340px; margin: 14px auto 0; }
+    .key {
+      padding: 14px; border-radius: 14px; border: 1.5px solid var(--line);
+      background: var(--surface-2); color: var(--text); font-family: 'Inter', sans-serif;
+      font-size: 18px; font-weight: 800; cursor: pointer;
+      transition: transform 0.14s var(--ease-spring), border-color 0.18s ease;
+    }
+    .key:hover { border-color: var(--gold-bright); transform: translateY(-1px); }
+    .key:active { transform: scale(0.94); }
+
+    .row {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 14px; background: var(--surface-2);
+      border: 1px solid var(--line); margin-bottom: 9px;
+    }
+
+    .backdrop {
+      position: fixed; inset: 0; z-index: 120; background: rgba(0,0,0,0.72);
+      backdrop-filter: blur(6px); display: grid; place-items: center; padding: 18px;
+    }
+    .modal { max-width: 420px; width: 100%; animation: secIn 0.25s var(--ease-spring) both; }
+    .hidden { display: none !important; }
+
+    footer {
+      max-width: 1220px; margin: 36px auto 0; padding: 20px 18px;
+      border-top: 1px solid var(--line); color: var(--muted); font-size: 13px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    footer a { color: var(--gold-bright); font-weight: 800; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <!-- Initial EVT Splash Animation -->
+  <div id="evtSplash" aria-hidden="true">
+    <div class="splash-wrap">
+      <div class="splash-ring">EVT</div>
+      <div class="splash-sub">للتعليم والتطوير</div>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand" onclick="go('dashboard')">
+        <div class="brand-logo">EVT</div>
+        <div>
+          <div class="brand-title">EVT | For education</div>
+          <div class="brand-sub">للتعليم والتطوير</div>
+        </div>
+      </div>
+
+      <nav class="nav-pill" aria-label="التنقل">
+        <button class="nav-item active" data-view="dashboard" onclick="go('dashboard')">🏠 الرئيسية</button>
+        <button class="nav-item" data-view="english" onclick="go('english')">⭐ الإنجليزية</button>
+        <button class="nav-item" data-view="math" onclick="go('math')">🔢 الرياضيات</button>
+        <button class="nav-item" data-view="religion" onclick="go('religion')">🕌 الدين</button>
+        <button class="nav-item" data-view="lists" onclick="go('lists')">📚 الإتقان</button>
+      </nav>
+
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-surface btn-sm" id="themeBtn" onclick="toggleTheme()">☀️ فاتح</button>
+        <button class="btn btn-surface btn-sm" onclick="openModal()">↺ تصفير</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- DASHBOARD -->
+    <section id="view-dashboard">
+      <div class="grid-hero">
+        <div class="card card-gold">
+          <span class="chip">⭐ الأولوية القصوى</span>
+          <h1 style="font-size: clamp(24px, 3.6vw, 34px); font-weight: 900; margin-top: 10px;">
+            أهلاً فهد — ابدأ جلسة الإنجليزية
+          </h1>
+          <p style="color: var(--muted); margin-top: 6px;">
+            150 كلمة حقيقية غير مكررة، مستوى مبتدئ سهل جداً، تحقق ذكي بالمعنى العربي، تكرار متباعد، وتغيير تلقائي للأسئلة في كل اختبار.
+          </p>
+          <div style="margin-top: 18px; display:flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn btn-gold" onclick="go('english'); startEnQuiz('mixed');">▶ اختبار عشوائي جديد</button>
+            <button class="btn btn-surface" onclick="go('english'); startEnQuiz('review');">🔁 مراجعة الأخطاء</button>
+          </div>
+          <div class="bar" style="margin-top: 20px;"><div id="dashEnBar" style="width: 0%;"></div></div>
+          <div id="dashEnText" style="font-size: 12px; color: var(--muted); margin-top: 7px;">نسبة إتقان الإنجليزية: 0%</div>
+        </div>
+
+        <div class="card">
+          <span class="chip sky">📊 إحصائياتك</span>
+          <div class="grid-4" style="grid-template-columns: repeat(2, 1fr); margin-top: 14px;">
+            <div class="row" style="margin:0; flex-direction:column; align-items:flex-start;">
+              <span style="font-size:12px; color:var(--muted);">نقاط XP</span>
+              <strong id="mXp" style="font-size:24px; color:var(--gold-bright);">0</strong>
+            </div>
+            <div class="row" style="margin:0; flex-direction:column; align-items:flex-start;">
+              <span style="font-size:12px; color:var(--muted);">السلسلة</span>
+              <strong id="mStreak" style="font-size:24px;">1 🔥</strong>
+            </div>
+            <div class="row" style="margin:0; flex-direction:column; align-items:flex-start;">
+              <span style="font-size:12px; color:var(--muted);">صحيحة</span>
+              <strong id="mOk" style="font-size:24px; color:var(--emerald);">0</strong>
+            </div>
+            <div class="row" style="margin:0; flex-direction:column; align-items:flex-start;">
+              <span style="font-size:12px; color:var(--muted);">خاطئة</span>
+              <strong id="mBad" style="font-size:24px; color:var(--rose);">0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="chip sky">الرياضيات</span>
+          <h2 style="font-size:20px; font-weight:900; margin-top:8px;">العمليات الأربع (+ − × ÷)</h2>
+          <p style="color:var(--muted); font-size:14px; margin-top:4px;">لوحة أرقام، قياس سرعة الحل، واختبار 10 مسائل مع تحليل القوة والضعف.</p>
+          <div style="margin-top:14px;"><button class="btn btn-surface" onclick="go('math');">دخول الرياضيات</button></div>
+        </div>
+        <div class="card">
+          <span class="chip ok">الدين</span>
+          <h2 style="font-size:20px; font-weight:900; margin-top:8px;">القرآن الكريم وأحكام الأفعال</h2>
+          <p style="color:var(--muted); font-size:14px; margin-top:4px;">إكمال الآيات وتحديد السور بمستويات، وأحكام الأفعال التكليفية بالأدلة.</p>
+          <div style="margin-top:14px;"><button class="btn btn-surface" onclick="go('religion');">دخول الدين</button></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <h3 style="font-size:17px; font-weight:900;">سجل آخر الاختبارات</h3>
+          <span class="chip" id="todayBadge">تعلمت اليوم: 0</span>
+        </div>
+        <div id="historyBox"></div>
+      </div>
+    </section>
+
+    <!-- ENGLISH -->
+    <section id="view-english" class="hidden">
+      <div class="card card-gold" style="margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <span class="chip">⭐ اللغة الإنجليزية</span>
+            <h2 style="font-size:22px; font-weight:900; margin-top:6px;" id="enTitle">المستوى 1: مبتدئ</h2>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-surface btn-sm" onclick="toggleDrawer()">🎚️ اختيار المستوى</button>
+            <button class="btn btn-surface btn-sm" onclick="startEnQuiz('translate')">✍️ كتابة</button>
+            <button class="btn btn-surface btn-sm" onclick="startEnQuiz('mcq')">☑️ 4 خيارات</button>
+            <button class="btn btn-surface btn-sm" onclick="startEnQuiz('review')">🔁 الأخطاء</button>
+            <button class="btn btn-gold btn-sm" onclick="startEnQuiz('mixed')">🎲 تجديد</button>
+          </div>
+        </div>
+        <div id="levelDrawer" class="drawer hidden"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span class="chip sky" id="enMeta">سؤال 1 / 12</span>
+          <span class="chip ok" id="enScore">النقاط: 0</span>
+        </div>
+        <div class="stage">
+          <div class="word-en" id="enWord">Water</div>
+          <div style="font-size:13px; color:var(--muted); margin-top:6px;" id="enPos">نوع الكلمة: اسم</div>
+        </div>
+        <div id="enInputWrap"></div>
+        <div id="enMcqWrap" class="opts hidden"></div>
+        <div id="enFb" class="fb hidden"></div>
+        <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-gold" id="enCheckBtn" onclick="checkEnTyped()">تحقق من الإجابة</button>
+          <button class="btn btn-emerald hidden" id="enNextBtn" onclick="nextEnQuestion()">التالي ←</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MATH -->
+    <section id="view-math" class="hidden">
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <span class="chip sky">🔢 الرياضيات</span>
+            <h2 style="font-size:22px; font-weight:900; margin-top:6px;">التدريب والاختبار الحسابي</h2>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="mathDiff" class="input" style="width:auto; padding:9px 12px;" onchange="newMathProblem()">
+              <option value="easy">سهل</option>
+              <option value="medium">متوسط</option>
+              <option value="hard">صعب</option>
+            </select>
+            <select id="mathMode" class="input" style="width:auto; padding:9px 12px;" onchange="startMathMode()">
+              <option value="practice">وضع التدريب</option>
+              <option value="exam">اختبار 10 مسائل</option>
+            </select>
+            <button class="btn btn-gold btn-sm" onclick="newMathProblem()">مسألة جديدة</button>
+          </div>
+        </div>
+        <div class="nav-pill" style="margin-top:14px;" id="mathOps">
+          <button class="nav-item active" data-op="all" onclick="pickMathOp('all', this)">الكل</button>
+          <button class="nav-item" data-op="+" onclick="pickMathOp('+', this)">الجمع +</button>
+          <button class="nav-item" data-op="-" onclick="pickMathOp('-', this)">الطرح −</button>
+          <button class="nav-item" data-op="*" onclick="pickMathOp('*', this)">الضرب ×</button>
+          <button class="nav-item" data-op="/" onclick="pickMathOp('/', this)">القسمة ÷</button>
+        </div>
+      </div>
+
+      <div class="grid-hero">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="chip sky" id="mathProg">مسألة 1</span>
+            <span class="chip" id="mathTime">0.0s</span>
+          </div>
+          <div class="stage">
+            <div class="word-en" id="mathEq">6 + 4 = ?</div>
+          </div>
+          <input id="mathAns" class="input" inputmode="numeric" placeholder="أدخل الإجابة أو استخدم لوحة الأرقام" style="text-align:center; font-family:'Inter',sans-serif; font-weight:800;" onkeydown="if(event.key==='Enter')checkMath()" />
+          <div class="keypad" id="keypad"></div>
+          <div style="margin-top:12px; display:flex; gap:8px;">
+            <button class="btn btn-gold" style="flex:1;" onclick="checkMath()">تحقق</button>
+            <button class="btn btn-surface" onclick="document.getElementById('mathAns').value=''">مسح</button>
+          </div>
+          <div id="mathFb" class="fb hidden"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:17px; font-weight:900; margin-bottom:10px;">نقاط القوة والضعف</h3>
+          <div id="mathBreakdown"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RELIGION -->
+    <section id="view-religion" class="hidden">
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <span class="chip ok">🕌 الدين</span>
+            <h2 style="font-size:22px; font-weight:900; margin-top:6px;">القرآن الكريم وأحكام الأفعال</h2>
+          </div>
+          <div class="nav-pill">
+            <button class="nav-item active" id="tabQuran" onclick="switchRel('quran')">القرآن الكريم</button>
+            <button class="nav-item" id="tabRulings" onclick="switchRel('rulings')">أحكام الأفعال</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="quranCard">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div class="nav-pill" id="quranLevels">
+            <button class="nav-item active" data-ql="1" onclick="setQuranLevel(1, this)">سهل</button>
+            <button class="nav-item" data-ql="2" onclick="setQuranLevel(2, this)">متوسط</button>
+            <button class="nav-item" data-ql="3" onclick="setQuranLevel(3, this)">متقدم</button>
+          </div>
+          <button class="btn btn-gold btn-sm" onclick="nextQuran()">سؤال جديد</button>
+        </div>
+        <div class="stage">
+          <span class="chip ok" id="quranTag">إكمال آية</span>
+          <div class="quran-ayah" id="quranPrompt" style="margin-top:10px;"></div>
+        </div>
+        <div id="quranOpts" class="opts"></div>
+        <div id="quranFb" class="fb hidden"></div>
+      </div>
+
+      <div class="card hidden" id="rulingsCard">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span class="chip">أحكام تكليفية</span>
+          <button class="btn btn-gold btn-sm" onclick="nextRuling()">مسألة جديدة</button>
+        </div>
+        <div class="stage">
+          <div id="rulingTitle" style="font-size:24px; font-weight:900;"></div>
+          <div id="rulingCtx" style="font-size:13px; color:var(--muted); margin-top:6px;"></div>
+        </div>
+        <div id="rulingOpts" class="opts"></div>
+        <div id="rulingFb" class="fb hidden"></div>
+      </div>
+    </section>
+
+    <!-- LISTS -->
+    <section id="view-lists" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-size:18px; font-weight:900; margin-bottom:10px;">الكلمات التي تحتاج مراجعة</h3>
+          <div id="badList"></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:18px; font-weight:900; margin-bottom:10px;">الكلمات المتقنة</h3>
+          <div id="goodList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="resetModal" class="backdrop hidden">
+    <div class="card modal">
+      <h3 style="font-size:19px; font-weight:900;">تأكيد تصفير التقدم</h3>
+      <p style="color:var(--muted); font-size:14px; margin-top:6px;">سيتم حذف نقاط XP والسجل والمستويات المفتوحة محلياً.</p>
+      <div style="margin-top:16px; display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn btn-surface btn-sm" onclick="closeModal()">إلغاء</button>
+        <button class="btn btn-gold btn-sm" onclick="confirmReset()">تأكيد التصفير</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div>جميع الحقوق محفوظة لـ <strong>Everything</strong> — <strong>EVT | For education</strong></div>
+    <div>تيك توك: <a href="https://www.tiktok.com/@ff1ia" target="_blank" rel="noopener noreferrer">@ff1ia</a></div>
+  </footer>
+
+  <script>
+    const KEY = 'evt_education_state_v7';
+    const LEVELS = [
+      { id: 1, name: 'مبتدئ' },
+      { id: 2, name: 'متوسط' },
+      { id: 3, name: 'فوق المتوسط' },
+      { id: 4, name: 'متقدم' },
+      { id: 5, name: 'احترافي' }
+    ];
+
+    const RAW_WORDS = [
+      [1,'Water','اسم','ماء','I drink water daily.','أشرب الماء يومياً.'],
+      [1,'Book','اسم','كتاب','This book is short.','هذا الكتاب قصير.'],
+      [1,'Sun','اسم','شمس','The sun is bright.','الشمس مشرقة.'],
+      [1,'Moon','اسم','قمر','The moon is clear.','القمر واضح.'],
+      [1,'Door','اسم','باب','Open the door.','افتح الباب.'],
+      [1,'School','اسم','مدرسة','School starts early.','المدرسة تبدأ مبكراً.'],
+      [1,'House','اسم','منزل','Our house is near.','منزلنا قريب.'],
+      [1,'Cat','اسم','قطة','The cat is sleeping.','القطة نائمة.'],
+      [1,'Dog','اسم','كلب','The dog is loyal.','الكلب وفي.'],
+      [1,'Apple','اسم','تفاحة','Eat a fresh apple.','كل تفاحة طازجة.'],
+      [1,'Bread','اسم','خبز','Warm bread tastes good.','الخبز الدافئ لذيذ.'],
+      [1,'Milk','اسم','حليب','Milk is healthy.','الحليب صحي.'],
+      [1,'Car','اسم','سيارة','The car is fast.','السيارة سريعة.'],
+      [1,'Tree','اسم','شجرة','A green tree.','شجرة خضراء.'],
+      [1,'Pen','اسم','قلم','Write with a pen.','اكتب بقلم.'],
+      [1,'Chair','اسم','كرسي','Sit on the chair.','اجلس على الكرسي.'],
+      [1,'Table','اسم','طاولة','A wooden table.','طاولة خشبية.'],
+      [1,'Bed','اسم','سرير','Make your bed.','رتب سريرك.'],
+      [1,'Day','اسم','يوم','A sunny day.','يوم مشمس.'],
+      [1,'Night','اسم','ليل','Quiet night.','ليل هادئ.'],
+      [1,'Boy','اسم','ولد','A young boy.','ولد صغير.'],
+      [1,'Girl','اسم','بنت','A smart girl.','بنت ذكية.'],
+      [1,'Friend','اسم','صديق','Good friend.','صديق جيد.'],
+      [1,'Food','اسم','طعام','Simple food.','طعام بسيط.'],
+      [1,'Hand','اسم','يد','Clean hands.','أيدٍ نظيفة.'],
+      [1,'Eye','اسم','عين','Healthy eyes.','عيون سليمة.'],
+      [1,'Big','صفة','كبير','Big room.','غرفة كبيرة.'],
+      [1,'Small','صفة','صغير','Small bag.','حقيبة صغيرة.'],
+      [1,'Hot','صفة','حار','Hot tea.','شاي ساخن.'],
+      [1,'Cold','صفة','بارد','Cold water.','ماء بارد.'],
+
+      [2,'Travel','فعل','يسافر','We travel often.','نسافر كثيراً.'],
+      [2,'Weather','اسم','طقس','Nice weather.','طقس جميل.'],
+      [2,'Market','اسم','سوق','Local market.','سوق محلي.'],
+      [2,'Answer','اسم','إجابة','Clear answer.','إجابة واضحة.'],
+      [2,'Question','اسم','سؤال','Easy question.','سؤال سهل.'],
+      [2,'Learn','فعل','يتعلم','Learn daily.','تعلم يومياً.'],
+      [2,'Teach','فعل','يعلم','Teach math.','علّم الرياضيات.'],
+      [2,'Worker','اسم','عامل','Hard worker.','عامل مجتهد.'],
+      [2,'City','اسم','مدينة','Busy city.','مدينة مزدحمة.'],
+      [2,'Village','اسم','قرية','Calm village.','قرية هادئة.'],
+      [2,'Bridge','اسم','جسر','New bridge.','جسر جديد.'],
+      [2,'Ticket','اسم','تذكرة','Bus ticket.','تذكرة حافلة.'],
+      [2,'Price','اسم','سعر','Fair price.','سعر عادل.'],
+      [2,'Healthy','صفة','صحي','Healthy diet.','نظام صحي.'],
+      [2,'Busy','صفة','مشغول','Busy week.','أسبوع مشغول.'],
+      [2,'Early','ظرف','مبكراً','Arrive early.','احضر مبكراً.'],
+      [2,'Late','ظرف','متأخر','Not late.','ليس متأخراً.'],
+      [2,'Always','ظرف','دائماً','Always honest.','صادق دائماً.'],
+      [2,'Never','ظرف','أبداً','Never quit.','لا تستسلم أبداً.'],
+      [2,'Help','فعل','يساعد','Help others.','ساعد الآخرين.'],
+      [2,'Build','فعل','يبني','Build trust.','ابنِ الثقة.'],
+      [2,'Clean','صفة','نظيف','Clean desk.','مكتب نظيف.'],
+      [2,'Safe','صفة','آمن','Safe place.','مكان آمن.'],
+      [2,'Language','اسم','لغة','Arabic language.','اللغة العربية.'],
+      [2,'Message','اسم','رسالة','Short message.','رسالة قصيرة.'],
+      [2,'Garden','اسم','حديقة','Public garden.','حديقة عامة.'],
+      [2,'River','اسم','نهر','Long river.','نهر طويل.'],
+      [2,'Forest','اسم','غابة','Dense forest.','غابة كثيفة.'],
+      [2,'Map','اسم','خريطة','World map.','خريطة العالم.'],
+      [2,'Gift','اسم','هدية','Kind gift.','هدية لطيفة.'],
+
+      [3,'Achieve','فعل','يحقق','Achieve goals.','حقق الأهداف.'],
+      [3,'Improve','فعل','يحسن','Improve skills.','حسّن المهارات.'],
+      [3,'Decision','اسم','قرار','Wise decision.','قرار حكيم.'],
+      [3,'Challenge','اسم','تحدي','New challenge.','تحدٍ جديد.'],
+      [3,'Effort','اسم','جهد','Real effort.','جهد حقيقي.'],
+      [3,'Habit','اسم','عادة','Daily habit.','عادة يومية.'],
+      [3,'Solution','اسم','حل','Smart solution.','حل ذكي.'],
+      [3,'Reason','اسم','سبب','Main reason.','السبب الرئيسي.'],
+      [3,'Result','اسم','نتيجة','Final result.','النتيجة النهائية.'],
+      [3,'Support','فعل','يدعم','Support team.','ادعم الفريق.'],
+      [3,'Notice','فعل','يلاحظ','Notice details.','لاحظ التفاصيل.'],
+      [3,'Protect','فعل','يحمي','Protect data.','احمِ البيانات.'],
+      [3,'Accurate','صفة','دقيق','Accurate notes.','ملاحظات دقيقة.'],
+      [3,'Patient','صفة','صبور','Patient mentor.','مرشد صبور.'],
+      [3,'Similar','صفة','مشابه','Similar style.','أسلوب مشابه.'],
+      [3,'Rare','صفة','نادر','Rare coin.','عملة نادرة.'],
+      [3,'Supply','اسم','إمداد','Power supply.','إمداد الطاقة.'],
+      [3,'Demand','اسم','طلب','High demand.','طلب مرتفع.'],
+      [3,'Benefit','اسم','فائدة','Key benefit.','فائدة أساسية.'],
+      [3,'Mistake','اسم','خطأ','Fix mistakes.','أصلح الأخطاء.'],
+      [3,'Source','اسم','مصدر','Trusted source.','مصدر موثوق.'],
+      [3,'Purpose','اسم','هدف','Clear purpose.','هدف واضح.'],
+      [3,'Method','اسم','طريقة','Proven method.','طريقة مجربة.'],
+      [3,'Schedule','اسم','جدول','Study schedule.','جدول مذاكرة.'],
+      [3,'Progress','اسم','تقدم','Steady progress.','تقدم ثابت.'],
+      [3,'Compare','فعل','يقارن','Compare plans.','قارن الخطط.'],
+      [3,'Explain','فعل','يشرح','Explain clearly.','اشرح بوضوح.'],
+      [3,'Accept','فعل','يقبل','Accept advice.','اقبل النصيحة.'],
+      [3,'Refuse','فعل','يرفض','Refuse spam.','ارفض الرسائل المزعجة.'],
+      [3,'Gradual','صفة','تدريجي','Gradual shift.','تحول تدريجي.'],
+
+      [4,'Analyze','فعل','يحلل','Analyze logs.','حلل السجلات.'],
+      [4,'Evidence','اسم','دليل','Strong evidence.','دليل قوي.'],
+      [4,'Relevant','صفة','ذو صلة','Relevant facts.','حقائق ذات صلة.'],
+      [4,'Efficient','صفة','كفء','Efficient code.','كود كفء.'],
+      [4,'Constraint','اسم','قيد','Budget constraint.','قيد الميزانية.'],
+      [4,'Evaluate','فعل','يقيم','Evaluate risks.','قيّم المخاطر.'],
+      [4,'Priority','اسم','أولوية','Top priority.','أولوية قصوى.'],
+      [4,'Consequence','اسم','عاقبة','Direct consequence.','عاقبة مباشرة.'],
+      [4,'Flexible','صفة','مرن','Flexible UI.','واجهة مرنة.'],
+      [4,'Reliable','صفة','موثوق','Reliable API.','واجهة موثوقة.'],
+      [4,'Acknowledge','فعل','يقر','Acknowledge receipt.','أقر بالاستلام.'],
+      [4,'Clarify','فعل','يوضح','Clarify terms.','وضح الشروط.'],
+      [4,'Collaborate','فعل','يتعاون','Collaborate remotely.','تعاون عن بعد.'],
+      [4,'Contribute','فعل','يساهم','Contribute fixes.','ساهم بالإصلاحات.'],
+      [4,'Indicator','اسم','مؤشر','Key indicator.','مؤشر رئيسي.'],
+      [4,'Objective','اسم','هدف','Measurable objective.','هدف قابل للقياس.'],
+      [4,'Perspective','اسم','منظور','Fresh perspective.','منظور جديد.'],
+      [4,'Potential','اسم','إمكانية','High potential.','إمكانات عالية.'],
+      [4,'Maintain','فعل','يحافظ','Maintain quality.','حافظ على الجودة.'],
+      [4,'Adapt','فعل','يتكيف','Adapt quickly.','تكيف سريعاً.'],
+      [4,'Complex','صفة','معقد','Complex logic.','منطق معقد.'],
+      [4,'Distinct','صفة','مميز','Distinct badge.','شارة مميزة.'],
+      [4,'Impact','اسم','تأثير','Positive impact.','تأثير إيجابي.'],
+      [4,'Outcome','اسم','نتيجة','Expected outcome.','النتيجة المتوقعة.'],
+      [4,'Verify','فعل','يتحقق','Verify builds.','تحقق من البناء.'],
+      [4,'Summary','اسم','ملخص','Brief summary.','ملخص موجز.'],
+      [4,'Strategy','اسم','استراتيجية','Growth strategy.','استراتيجية نمو.'],
+      [4,'Feature','اسم','ميزة','Core feature.','ميزة أساسية.'],
+      [4,'Limit','اسم','حد','Rate limit.','حد المعدل.'],
+      [4,'Accurate','صفة','دقيق','Accurate metric.','مقياس دقيق.'],
+
+      [5,'Ambiguous','صفة','غامض','Ambiguous prompt.','طلب غامض.'],
+      [5,'Synthesize','فعل','يدمج','Synthesize notes.','ادمج الملاحظات.'],
+      [5,'Mitigate','فعل','يخفف','Mitigate latency.','خفف التأخير.'],
+      [5,'Paradigm','اسم','نموذج فكري','New paradigm.','نموذج جديد.'],
+      [5,'Pragmatic','صفة','عملي','Pragmatic fix.','إصلاح عملي.'],
+      [5,'Ubiquitous','صفة','منتشر في كل مكان','Ubiquitous cloud.','سحابة منتشرة.'],
+      [5,'Corroborate','فعل','يؤكد','Corroborate claims.','أكد الادعاءات.'],
+      [5,'Nuance','اسم','دقة معنى','Subtle nuance.','دقة معنى خفية.'],
+      [5,'Resilient','صفة','مرن التحمل','Resilient queue.','طابور مرن.'],
+      [5,'Empirical','صفة','تجريبي','Empirical proof.','برهان تجريبي.'],
+      [5,'Exacerbate','فعل','يفاقم','Exacerbate debt.','يفاقم الديون.'],
+      [5,'Deteriorate','فعل','يتدهور','Deteriorate fast.','يتدهور سريعاً.'],
+      [5,'Inference','اسم','استنتاج','Valid inference.','استنتاج صحيح.'],
+      [5,'Coherent','صفة','متماسك','Coherent spec.','مواصفة متماسكة.'],
+      [5,'Scrutinize','فعل','يدقق','Scrutinize diff.','دقق التغييرات.'],
+      [5,'Feasible','صفة','قابل للتنفيذ','Feasible scope.','نطاق قابل للتنفيذ.'],
+      [5,'Intrinsic','صفة','متأصل','Intrinsic value.','قيمة متأصلة.'],
+      [5,'Redundant','صفة','زائد عن الحاجة','Redundant check.','فحص زائد.'],
+      [5,'Discrepancy','اسم','تناقض','Data discrepancy.','تناقض البيانات.'],
+      [5,'Consensus','اسم','إجماع','Team consensus.','إجماع الفريق.'],
+      [5,'Volatile','صفة','متقلب','Volatile state.','حالة متقلبة.'],
+      [5,'Substantiate','فعل','يثبت بالدليل','Substantiate thesis.','أثبت الأطروحة.'],
+      [5,'Prevalent','صفة','سائد','Prevalent issue.','مشكلة سائدة.'],
+      [5,'Autonomous','صفة','مستقل','Autonomous loop.','حلقة مستقلة.'],
+      [5,'Equilibrium','اسم','توازن','System equilibrium.','توازن النظام.'],
+      [5,'Lucid','صفة','واضح جلي','Lucid prose.','نثر واضح.'],
+      [5,'Concur','فعل','يتفق','Experts concur.','يتفق الخبراء.'],
+      [5,'Axiom','اسم','بديهية','Design axiom.','بديهية تصميم.'],
+      [5,'Eloquent','صفة','بليغ','Eloquent talk.','حديث بليغ.'],
+      [5,'Catalyst','اسم','محفز','Key catalyst.','محفز رئيسي.']
+    ];
+
+    const WORDS = RAW_WORDS.map((w, i) => ({ id: i+1, level: w[0], en: w[1], pos: w[2], ar: w[3], exEn: w[4], exAr: w[5] }));
+
+    const QURAN = [
+      { level: 1, mode: 'complete', prompt: 'قُلْ هُوَ اللَّهُ أَحَدٌ • اللَّهُ الصَّمَدُ • ...', ans: 'لَمْ يَلِدْ وَلَمْ يُولَدْ', surah: 'الإخلاص', opts: ['لَمْ يَلِدْ وَلَمْ يُولَدْ','وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ','إِيَّاكَ نَعْبُدُ','مِنْ شَرِّ مَا خَلَقَ'] },
+      { level: 1, mode: 'surah', prompt: '﴿ إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ ﴾', ans: 'الكوثر', surah: 'الكوثر', opts: ['الكوثر','الماعون','قريش','الفيل'] },
+      { level: 2, mode: 'complete', prompt: 'وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ ...', ans: 'وَارْكَعُوا مَعَ الرَّاكِعِينَ', surah: 'البقرة', opts: ['وَارْكَعُوا مَعَ الرَّاكِعِينَ','وَاتَّقُوا اللَّهَ','إِنَّ اللَّهَ مَعَ الصَّابِرِينَ','فَصَلِّ لِرَبِّكَ'] },
+      { level: 2, mode: 'surah', prompt: '﴿ فَبِأَيِّ آلَاءِ رَبِّكُمَا تُكَذِّبَانِ ﴾', ans: 'الرحمن', surah: 'الرحمن', opts: ['الرحمن','الملك','يس','الواقعة'] },
+      { level: 3, mode: 'surah', prompt: '﴿ إِنَّ اللَّهَ يَأْمُرُ بِالْعَدْلِ وَالْإِحْسَانِ ﴾', ans: 'النحل', surah: 'النحل', opts: ['النحل','المائدة','الشورى','النساء'] },
+      { level: 3, mode: 'complete', prompt: 'وَمَنْ يَتَّقِ اللَّهَ يَجْعَلْ لَهُ مَخْرَجًا ...', ans: 'وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ', surah: 'الطلاق', opts: ['وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ','فَإِنَّ مَعَ الْعُسْرِ يُسْرًا','إِنَّهُ عَلِيمٌ بِذَاتِ الصُّدُورِ','وَلَا تَعْتَدُوا'] }
+    ];
+
+    const RULINGS = [
+      { act: 'برّ الوالدين', ctx: 'الأصل في الواجبات الشرعية', ans: 'واجب', note: 'مأمور به بنصوص صريحة في القرآن والسنة.' },
+      { act: 'شرب الخمر', ctx: 'المفاسد العقلية والشرعية', ans: 'حرام', note: 'محرم بالكتاب والسنة والإجماع.' },
+      { act: 'الخلوة بأجنبية في مكان مغلق', ctx: 'سد الذرائع', ans: 'حرام', note: 'منهي عنها لقول النبي ﷺ: «لا يخلون رجل بامرأة...».' },
+      { act: 'حلق اللحية', ctx: 'مسألة خلافية بين أهل العلم', ans: 'حرام (جمهور العلماء)', note: 'الجمهور على التحريم أخذاً بأمر الإعفاء، وفي المذهب الشافعي خلاف/كراهة عند بعض المتأخرين.' },
+      { act: 'الالتفات في الصلاة لغير حاجة', ctx: 'آداب الصلاة', ans: 'مكروه', note: 'مكروه تنزيهاً ما لم تكن هناك حاجة.' },
+      { act: 'السواك عند الوضوء', ctx: 'السنن', ans: 'مستحب', note: 'سنة مستحبة لترغيب النبي ﷺ.' },
+      { act: 'الأكل من المباحات الطيبة', ctx: 'الأصل في الأشياء', ans: 'مباح', note: 'الأصل في المطاعم الطيبة الحل.' }
+    ];
+    const RULING_POOL = ['واجب','مستحب','مباح','مكروه','حرام','حرام (جمهور العلماء)'];
+
+    const blankState = () => ({
+      theme: 'dark', xp: 0, streak: 1, ok: 0, bad: 0, today: 0,
+      unlocked: 1,
+      lvlStats: { 1:{c:0,t:0}, 2:{c:0,t:0}, 3:{c:0,t:0}, 4:{c:0,t:0}, 5:{c:0,t:0} },
+      mastery: {},
+      math: { '+':{c:0,t:0,s:0}, '-':{c:0,t:0,s:0}, '*':{c:0,t:0,s:0}, '/':{c:0,t:0,s:0} },
+      history: []
+    });
+
+    let S = load();
+    function load() { try { return { ...blankState(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return blankState(); } }
+    function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+
+    // Ripple effect on buttons
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest('.btn, .nav-item, .key');
+      if (!btn) return;
+      const r = document.createElement('span');
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 0.55;
+      r.className = 'ripple';
+      r.style.width = r.style.height = size + 'px';
+      r.style.left = (e.clientX - rect.left - size/2) + 'px';
+      r.style.top = (e.clientY - rect.top - size/2) + 'px';
+      btn.appendChild(r);
+      setTimeout(() => r.remove(), 600);
+    });
+
+    // Splash dismiss: guaranteed exit after ~3s hold (never hangs)
+    let splashDismissed = false;
+    function dismissSplash() {
+      if (splashDismissed) return;
+      splashDismissed = true;
+      const el = document.getElementById('evtSplash');
+      if (!el) return;
+      el.classList.add('done');
+      el.style.pointerEvents = 'none';
+      setTimeout(() => { el.style.display = 'none'; el.remove(); }, 480);
+    }
+    const splashEl = document.getElementById('evtSplash');
+    if (splashEl) {
+      splashEl.addEventListener('click', dismissSplash);
+      const wrap = splashEl.querySelector('.splash-wrap');
+      if (wrap) {
+        wrap.addEventListener('animationend', (ev) => {
+          if (ev.animationName === 'splashSequence') dismissSplash();
+        });
+      }
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(dismissSplash, 3550);
+    });
+    setTimeout(dismissSplash, 4300);
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', S.theme);
+      document.getElementById('themeBtn').textContent = S.theme === 'dark' ? '☀️ فاتح' : '🌙 داكن';
+    }
+    function toggleTheme() { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); }
+    function openModal() { document.getElementById('resetModal').classList.remove('hidden'); }
+    function closeModal() { document.getElementById('resetModal').classList.add('hidden'); }
+    function confirmReset() { localStorage.removeItem(KEY); S = blankState(); save(); location.reload(); }
+
+    function go(view) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      const sec = document.getElementById('view-' + view);
+      sec.classList.remove('hidden');
+      document.querySelectorAll('header .nav-pill .nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+      if (view === 'dashboard') renderDash();
+      if (view === 'lists') renderLists();
+      if (view === 'math') renderMathBreakdown();
+    }
+
+    const normAr = s => (s||'').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0600-\u06FF\s]/g,'').trim().replace(/\s+/g,' ');
+    function lev(a,b) {
+      const d = Array.from({length:a.length+1},(_,i)=>Array(b.length+1).fill(0));
+      for(let i=0;i<=a.length;i++) d[i][0]=i;
+      for(let j=0;j<=b.length;j++) d[0][j]=j;
+      for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++)
+        d[i][j] = a[i-1]===b[j-1] ? d[i-1][j-1] : 1+Math.min(d[i-1][j],d[i][j-1],d[i-1][j-1]);
+      return d[a.length][b.length];
+    }
+    function closeMatch(uRaw, tRaw) {
+      const u = normAr(uRaw), t = normAr(tRaw);
+      if (!u || u.length < 2) return false;
+      if (u === t || t.includes(u) || u.includes(t)) return true;
+      return Math.max(u.length, t.length) >= 4 && lev(u, t) <= 1;
+    }
+    const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+    // English
+    let enLvl = 1, enMode = 'mixed', enQueue = [], enIdx = 0, enScore = 0, enDone = false, enCur = null, enKind = 'translate';
+    function toggleDrawer() {
+      const d = document.getElementById('levelDrawer');
+      d.classList.toggle('hidden');
+      if (!d.classList.contains('hidden')) renderDrawer();
+    }
+    function renderDrawer() {
+      const d = document.getElementById('levelDrawer'); d.innerHTML = '';
+      LEVELS.forEach(l => {
+        const locked = l.id > S.unlocked;
+        const b = document.createElement('button');
+        b.className = 'lvl-tile' + (l.id===enLvl?' active':'') + (locked?' locked':'');
+        b.innerHTML = `<strong>${l.id}. ${l.name}</strong><div style="font-size:11px;color:var(--muted);">${locked?'🔒 يتطلب 80%':'متاح'}</div>`;
+        b.onclick = () => {
+          if (locked) return;
+          enLvl = l.id;
+          document.getElementById('enTitle').textContent = `المستوى ${l.id}: ${l.name}`;
+          d.classList.add('hidden');
+          startEnQuiz(enMode);
+        };
+        d.appendChild(b);
+      });
+    }
+
+    function startEnQuiz(mode) {
+      enMode = mode || 'mixed';
+      let pool = WORDS.filter(w => w.level === enLvl);
+      if (enMode === 'review') {
+        const badIds = Object.entries(S.mastery).filter(([,v])=>v.bad>v.ok).map(([k])=>Number(k));
+        const r = WORDS.filter(w => badIds.includes(w.id));
+        if (r.length) pool = r;
+      }
+      pool = pool.sort((a,b)=>(S.mastery[a.id]?.iv||0)-(S.mastery[b.id]?.iv||0));
+      enQueue = shuffle(pool.slice(0, Math.min(20, pool.length))).slice(0, 12);
+      enIdx = 0; enScore = 0; renderEnQ();
+    }
+
+    function renderEnQ() {
+      enDone = false; enCur = enQueue[enIdx];
+      enKind = enMode === 'mixed' ? (enIdx%2===0?'translate':'mcq') : (enMode==='review'?(enIdx%2===0?'translate':'mcq'):enMode);
+      document.getElementById('enMeta').textContent = `سؤال ${enIdx+1} / ${enQueue.length}`;
+      document.getElementById('enScore').textContent = `النقاط: ${enScore}`;
+      document.getElementById('enWord').textContent = enCur.en;
+      document.getElementById('enPos').textContent = `نوع الكلمة: ${enCur.pos}`;
+      document.getElementById('enFb').classList.add('hidden');
+      document.getElementById('enNextBtn').classList.add('hidden');
+      document.getElementById('enCheckBtn').classList.toggle('hidden', enKind==='mcq');
+
+      const iw = document.getElementById('enInputWrap'), mw = document.getElementById('enMcqWrap');
+      if (enKind === 'mcq') {
+        iw.classList.add('hidden'); mw.classList.remove('hidden');
+        const opts = shuffle([enCur, ...shuffle(WORDS.filter(w=>w.id!==enCur.id)).slice(0,3)]);
+        mw.innerHTML = '';
+        opts.forEach(o => {
+          const b = document.createElement('button'); b.className='opt'; b.textContent=o.ar;
+          b.onclick = () => finishEn(o.id===enCur.id, b);
+          mw.appendChild(b);
+        });
+      } else {
+        mw.classList.add('hidden'); iw.classList.remove('hidden');
+        iw.innerHTML = `<input id="enInp" class="input" placeholder="اكتب المعنى بالعربية..." onkeydown="if(event.key==='Enter')checkEnTyped()" />`;
+        setTimeout(()=>document.getElementById('enInp')?.focus(), 40);
+      }
+    }
+
+    function checkEnTyped() {
+      if (enDone || enKind==='mcq') return;
+      const v = (document.getElementById('enInp')?.value||'').trim();
+      if (!v) return;
+      finishEn(closeMatch(v, enCur.ar), null);
+    }
+
+    function finishEn(ok, btn) {
+      if (enDone) return; enDone = true;
+      document.getElementById('enCheckBtn').classList.add('hidden');
+      document.getElementById('enNextBtn').classList.remove('hidden');
+      const m = S.mastery[enCur.id] || { ok:0, bad:0, iv:1 };
+      const ls = S.lvlStats[enCur.level] || { c:0, t:0 };
+      ls.t += 1;
+      if (ok) { enScore++; S.ok++; S.streak=(S.streak||0)+1; S.xp+=15; S.today++; m.ok++; m.iv=Math.min(30,m.iv*2); ls.c++; if(btn) btn.classList.add('ok'); }
+      else { S.bad++; S.streak=0; m.bad++; m.iv=1; if(btn) btn.classList.add('bad'); }
+      S.mastery[enCur.id]=m; S.lvlStats[enCur.level]=ls;
+      const curLs = S.lvlStats[enLvl];
+      if (curLs && curLs.t>=5 && curLs.c/curLs.t>=0.8 && S.unlocked<5) S.unlocked = Math.max(S.unlocked, enLvl+1);
+      const fb = document.getElementById('enFb');
+      fb.className = 'fb ' + (ok?'ok':'bad');
+      fb.innerHTML = `<strong>${ok?'✅ أحسنت (+15 XP)':'❌ المعنى الصحيح: '+enCur.ar}</strong><div style="font-size:13px;margin-top:4px;"><span dir="ltr" style="font-family:Inter,sans-serif;">${enCur.exEn}</span> — ${enCur.exAr}</div>`;
+      save(); renderDash();
+    }
+
+    function nextEnQuestion() {
+      if (enIdx+1 < enQueue.length) { enIdx++; renderEnQ(); }
+      else {
+        const pct = Math.round((enScore/enQueue.length)*100);
+        S.history.unshift({ s:'الإنجليزية', d:`مستوى ${enLvl} — ${pct}%`, t:new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}) });
+        S.history = S.history.slice(0,10); save(); startEnQuiz(enMode);
+      }
+    }
+
+    // Math
+    let mOp='all', mCur=null, mStart=0, mIdx=0, mExamScore=0;
+    function pickMathOp(op, btn){ mOp=op; document.querySelectorAll('#mathOps .nav-item').forEach(b=>b.classList.toggle('active',b===btn)); newMathProblem(); }
+    function startMathMode(){ mIdx=0; mExamScore=0; newMathProblem(); }
+    function buildPad(){
+      const w = document.getElementById('keypad'); w.innerHTML='';
+      ['7','8','9','4','5','6','1','2','3','-','0','.'].forEach(k=>{
+        const b=document.createElement('button'); b.className='key'; b.textContent=k;
+        b.onclick=()=>document.getElementById('mathAns').value+=k; w.appendChild(b);
+      });
+    }
+    function newMathProblem(){
+      mIdx++;
+      const mode = document.getElementById('mathMode').value;
+      const diff = document.getElementById('mathDiff').value;
+      const max = diff==='easy'?12:diff==='medium'?50:120;
+      const ops = mOp==='all'?['+','-','*','/']:[mOp];
+      const op = ops[Math.floor(Math.random()*ops.length)];
+      let a = Math.floor(Math.random()*max)+1, b = Math.floor(Math.random()*max)+1, ans=0;
+      if(op==='+') ans=a+b;
+      else if(op==='-'){ if(b>a)[a,b]=[b,a]; ans=a-b; }
+      else if(op==='*'){ a=Math.min(a,15); b=Math.min(b,15); ans=a*b; }
+      else { b=Math.max(1,Math.min(b,12)); ans=Math.floor(Math.random()*12)+1; a=ans*b; }
+      const sym = op==='*'?'×':op==='/'?'÷':op==='-'?'−':'+';
+      mCur = {op,ans}; mStart = performance.now();
+      document.getElementById('mathProg').textContent = mode==='exam'?`اختبار ${Math.min(mIdx,10)} / 10`:`مسألة ${mIdx}`;
+      document.getElementById('mathEq').textContent = `${a} ${sym} ${b} = ?`;
+      document.getElementById('mathAns').value=''; document.getElementById('mathFb').classList.add('hidden');
+    }
+    function checkMath(){
+      const raw = document.getElementById('mathAns').value.trim(); if(raw==='') return;
+      const sec = Number(((performance.now()-mStart)/1000).toFixed(1));
+      document.getElementById('mathTime').textContent = sec+'s';
+      const ok = Math.abs(Number(raw)-mCur.ans) < 0.001;
+      const st = S.math[mCur.op]; st.t++; st.s+=sec;
+      if(ok){ st.c++; S.ok++; S.xp+=10; S.today++; mExamScore++; } else S.bad++;
+      const fb = document.getElementById('mathFb');
+      fb.className = 'fb '+(ok?'ok':'bad');
+      fb.innerHTML = ok?`<strong>✅ صحيح في ${sec}s (+10 XP)</strong>`:`<strong>❌ الحل الصحيح: ${mCur.ans}</strong>`;
+      save(); renderMathBreakdown(); renderDash();
+      const mode = document.getElementById('mathMode').value;
+      if(mode==='exam' && mIdx>=10){
+        S.history.unshift({s:'الرياضيات',d:`اختبار ${mExamScore}/10`,t:new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})});
+        S.history=S.history.slice(0,10); save();
+        fb.innerHTML += `<div style="margin-top:6px;font-weight:800;color:var(--gold-bright);">اكتمل الاختبار: ${mExamScore} / 10</div>`;
+        mIdx=0; mExamScore=0;
+      }
+      if(ok) setTimeout(newMathProblem, 700);
+    }
+    function renderMathBreakdown(){
+      const names = {'+':'الجمع (+)','-':'الطرح (−)','*':'الضرب (×)','/':'القسمة (÷)'};
+      const w = document.getElementById('mathBreakdown'); w.innerHTML='';
+      Object.entries(S.math).forEach(([op,v])=>{
+        const pct = v.t?Math.round((v.c/v.t)*100):0;
+        const avg = v.t?(v.s/v.t).toFixed(1):'0.0';
+        w.innerHTML += `<div class="row"><div><strong>${names[op]}</strong><div style="font-size:12px;color:var(--muted);">متوسط: ${avg}s</div></div><span class="chip ${pct>=80?'ok':v.t&&pct<50?'bad':'sky'}">${pct}% (${v.c}/${v.t})</span></div>`;
+      });
+    }
+
+    // Religion
+    let qLvl=1, qCur=null, rCur=null;
+    function switchRel(tab){
+      document.getElementById('tabQuran').classList.toggle('active',tab==='quran');
+      document.getElementById('tabRulings').classList.toggle('active',tab==='rulings');
+      document.getElementById('quranCard').classList.toggle('hidden',tab!=='quran');
+      document.getElementById('rulingsCard').classList.toggle('hidden',tab!=='rulings');
+      if(tab==='quran') nextQuran(); else nextRuling();
+    }
+    function setQuranLevel(l,btn){ qLvl=l; document.querySelectorAll('#quranLevels .nav-item').forEach(b=>b.classList.toggle('active',b===btn)); nextQuran(); }
+    function nextQuran(){
+      const pool = QURAN.filter(q=>q.level===qLvl);
+      qCur = pool[Math.floor(Math.random()*pool.length)];
+      document.getElementById('quranTag').textContent = qCur.mode==='surah'?'ما اسم السورة؟':'أكمل الآية';
+      document.getElementById('quranPrompt').textContent = qCur.prompt;
+      document.getElementById('quranFb').classList.add('hidden');
+      const ow = document.getElementById('quranOpts'); ow.innerHTML='';
+      shuffle(qCur.opts).forEach(o=>{
+        const b=document.createElement('button'); b.className='opt'; b.textContent=o;
+        b.onclick=()=>{
+          const ok=o===qCur.ans; b.classList.add(ok?'ok':'bad');
+          S[ok?'ok':'bad']++; if(ok){S.xp+=15;S.today++;}
+          const fb=document.getElementById('quranFb'); fb.className='fb '+(ok?'ok':'bad');
+          fb.innerHTML=`<strong>${ok?'✅ أحسنت':'❌ الصواب: '+qCur.ans}</strong><div style="font-size:13px;margin-top:4px;">السورة: ${qCur.surah}</div>`;
+          save(); renderDash();
+        }; ow.appendChild(b);
+      });
+    }
+    function nextRuling(){
+      rCur = RULINGS[Math.floor(Math.random()*RULINGS.length)];
+      document.getElementById('rulingTitle').textContent = rCur.act;
+      document.getElementById('rulingCtx').textContent = rCur.ctx;
+      document.getElementById('rulingFb').classList.add('hidden');
+      const opts = shuffle([...new Set([rCur.ans, ...shuffle(RULING_POOL.filter(x=>x!==rCur.ans)).slice(0,3)])]);
+      const ow = document.getElementById('rulingOpts'); ow.innerHTML='';
+      opts.forEach(o=>{
+        const b=document.createElement('button'); b.className='opt'; b.textContent=o;
+        b.onclick=()=>{
+          const ok=o===rCur.ans; b.classList.add(ok?'ok':'bad');
+          S[ok?'ok':'bad']++; if(ok){S.xp+=15;S.today++;}
+          const fb=document.getElementById('rulingFb'); fb.className='fb '+(ok?'ok':'bad');
+          fb.innerHTML=`<strong>${ok?'✅ صحيح':'❌ الحكم: '+rCur.ans}</strong><div style="font-size:13px;margin-top:4px;">${rCur.note}</div>`;
+          save(); renderDash();
+        }; ow.appendChild(b);
+      });
+    }
+
+    function renderLists(){
+      const bad = document.getElementById('badList'), good = document.getElementById('goodList');
+      bad.innerHTML=''; good.innerHTML='';
+      WORDS.forEach(w=>{
+        const m=S.mastery[w.id]; if(!m) return;
+        if(m.bad>m.ok) bad.innerHTML+=`<div class="row"><strong>${w.en} — ${w.ar}</strong><span class="chip bad">${m.bad}</span></div>`;
+        else if(m.ok>=2) good.innerHTML+=`<div class="row"><strong>${w.en} — ${w.ar}</strong><span class="chip ok">متقنة</span></div>`;
+      });
+      if(!bad.innerHTML) bad.innerHTML='<p style="color:var(--muted);font-size:14px;">لا توجد كلمات متعثرة.</p>';
+      if(!good.innerHTML) good.innerHTML='<p style="color:var(--muted);font-size:14px;">أكمل إجابات صحيحة لتظهر هنا.</p>';
+    }
+
+    function renderDash(){
+      document.getElementById('mXp').textContent=S.xp;
+      document.getElementById('mStreak').textContent=S.streak+' 🔥';
+      document.getElementById('mOk').textContent=S.ok;
+      document.getElementById('mBad').textContent=S.bad;
+      document.getElementById('todayBadge').textContent=`تعلمت اليوم: ${S.today}`;
+      const mastered = Object.values(S.mastery).filter(v=>v.ok>=2&&v.ok>=v.bad).length;
+      const pct = Math.round((mastered/WORDS.length)*100);
+      document.getElementById('dashEnBar').style.width=pct+'%';
+      document.getElementById('dashEnText').textContent=`نسبة إتقان الإنجليزية: ${pct}% (${mastered}/${WORDS.length})`;
+      const hb = document.getElementById('historyBox');
+      hb.innerHTML = S.history.length
+        ? S.history.map(h=>`<div class="row"><strong>${h.s} — ${h.d}</strong><span style="font-size:12px;color:var(--muted);">${h.t}</span></div>`).join('')
+        : '<p style="color:var(--muted);font-size:14px;">لا يوجد سجل اختبارات بعد.</p>';
+    }
+
+    applyTheme(); buildPad(); startEnQuiz('mixed'); newMathProblem(); renderMathBreakdown(); nextQuran(); renderDash();
+  </script>
+</body>
+</html>
