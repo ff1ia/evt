@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>EVT | للتطوير والتعليم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #06080d;
+      --surface: #0d121c;
+      --surface-2: #141c2b;
+      --surface-3: #1b2538;
+      --gold: #e59a16;
+      --gold-bright: #f7c95c;
+      --gold-ink: #080a0f;
+      --gold-border: rgba(247, 201, 92, 0.36);
+      --line: rgba(255, 255, 255, 0.09);
+      --text: #f8fafc;
+      --muted: #9aa7b8;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --sky: #38bdf8;
+      --violet: #a78bfa;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="light"] {
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --surface-2: #f4f7fb;
+      --surface-3: #e8eef5;
+      --gold: #b4690e;
+      --gold-bright: #8f4f00;
+      --gold-ink: #ffffff;
+      --gold-border: rgba(143, 79, 0, 0.28);
+      --line: rgba(15, 23, 42, 0.11);
+      --text: #0f172a;
+      --muted: #475569;
+      --emerald: #059669;
+      --rose: #e11d48;
+      --sky: #0284c7;
+      --violet: #7c3aed;
+      --shadow: 0 12px 28px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { min-height: 100%; }
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -12%, rgba(229, 154, 22, 0.14), transparent 65%),
+        radial-gradient(circle at 88% 20%, rgba(56, 189, 248, 0.06), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    body.splash-active { overflow: hidden; }
+    body.splash-active #appShell { opacity: 0; pointer-events: none; }
+    #appShell { transition: opacity 0.25s ease; }
+
+    /* Top Progress Bar */
+    .top-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 90; background: transparent; pointer-events: none; }
+    .top-progress > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold-bright), var(--emerald), var(--sky)); transition: width 0.35s var(--ease); }
+
+    /* Splash Screen: Enter -> Sway -> Full Spin -> Zoom & Fade */
+    #evtSplash {
+      position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
+      background: radial-gradient(circle at 50% 45%, rgba(247, 201, 92, 0.16), #06080d 72%);
+      opacity: 1; transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #evtSplash.done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .splash-ring {
+      width: 116px; height: 116px; border-radius: 30px; display: grid; place-items: center;
+      background: linear-gradient(155deg, var(--gold-bright), var(--gold));
+      color: var(--gold-ink); font-family: 'Inter', sans-serif; font-weight: 900; font-size: 38px;
+      border: 1px solid rgba(255,255,255,0.28);
+      box-shadow: 0 22px 48px rgba(229, 154, 22, 0.32);
+      transform: translateY(-90px) scale(0.75) rotate(0deg);
+      opacity: 0;
+    }
+    .splash-ring.stage-enter {
+      animation: logoEnterCenter 0.65s var(--ease) forwards;
+    }
+    .splash-ring.stage-sway {
+      opacity: 1;
+      animation: logoSwayMid 0.9s ease-in-out 2 alternate;
+    }
+    .splash-ring.stage-spin-out {
+      opacity: 1;
+      animation: logoSpinZoomOut 0.72s var(--ease) forwards;
+    }
+    .splash-sub { font-size: 17px; font-weight: 900; color: #f8fafc; letter-spacing: 0.2px; }
+    .splash-tag { font-size: 12px; color: var(--gold-bright); opacity: 0.9; }
+    .splash-skip {
+      position: fixed; bottom: calc(22px + env(safe-area-inset-bottom)); left: 22px;
+      padding: 9px 16px; border-radius: 12px;
+      border: 1px solid var(--gold-border); background: var(--surface); color: var(--gold-bright);
+      font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+
+    @keyframes logoEnterCenter {
+      0% { opacity: 0; transform: translateY(-85px) scale(0.78) rotate(0deg); }
+      100% { opacity: 1; transform: translateX(0) translateY(0) scale(1) rotate(0deg); }
+    }
+    @keyframes logoSwayMid {
+      0% { transform: translateX(-16px) rotate(-3deg) scale(1); }
+      100% { transform: translateX(16px) rotate(3deg) scale(1.03); }
+    }
+    @keyframes logoSpinZoomOut {
+      0% { opacity: 1; transform: translateX(0) scale(1) rotate(0deg); }
+      65% { opacity: 1; transform: translateX(0) scale(1.38) rotate(360deg); }
+      100% { opacity: 0; transform: translateX(0) scale(2.15) rotate(360deg); }
+    }
+
+    /* Header (Stable non-sticky flow to prevent mobile/tablet glitches) */
+    .header { position: relative; z-index: 60; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .header-inner {
+      max-width: 1260px; margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 13px;
+      background: linear-gradient(155deg, var(--gold-bright), var(--gold));
+      color: var(--gold-ink); font-family: 'Inter', sans-serif; font-weight: 900; font-size: 15px; display: grid; place-items: center;
+      box-shadow: 0 8px 20px rgba(229, 154, 22, 0.22);
+    }
+    .brand-title { font-weight: 900; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+
+    .nav-pill {
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+      background: var(--surface-2); padding: 5px; border-radius: 15px; border: 1px solid var(--line);
+    }
+    .nav-item {
+      padding: 8px 14px; border-radius: 11px; border: 1px solid transparent; background: transparent;
+      color: var(--muted); font-family: inherit; font-weight: 800; font-size: 13.5px; cursor: pointer; transition: 0.18s var(--ease);
+    }
+    .nav-item:hover { color: var(--text); background: var(--surface-3); }
+    .nav-item.active { color: var(--gold-ink); background: linear-gradient(180deg, var(--gold-bright), var(--gold)); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 16px; border-radius: 13px; border: 1px solid var(--gold-border);
+      font-family: inherit; font-weight: 800; font-size: 14px; cursor: pointer;
+      transition: transform 0.16s var(--ease), border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--gold-bright); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-gold { background: linear-gradient(180deg, var(--gold-bright), var(--gold)); color: var(--gold-ink); box-shadow: 0 8px 22px rgba(229, 154, 22, 0.18); }
+    .btn-surface { background: var(--surface-2); color: var(--text); border-color: var(--line); }
+    .btn-emerald { background: linear-gradient(180deg, #34d399, var(--emerald)); color: #03261d; border-color: transparent; }
+    .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+
+    .container { max-width: 1260px; margin: 0 auto; padding: 24px 20px 64px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 22px; box-shadow: var(--shadow); }
+    .card-gold { border-color: var(--gold-border); }
+    .grid-hero { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 18px; }
+    .grid-stat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 960px) { .grid-hero, .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .grid-stat { grid-template-columns: 1fr 1fr; } }
+
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; border: 1px solid var(--line); background: var(--surface-2); color: var(--gold-bright);
+    }
+    .chip.ok { border-color: rgba(16,185,129,0.35); color: var(--emerald); }
+    .chip.bad { border-color: rgba(244,63,94,0.35); color: var(--rose); }
+    .chip.sky { border-color: rgba(56,189,248,0.35); color: var(--sky); }
+    .chip.violet { border-color: rgba(167,139,250,0.35); color: var(--violet); }
+
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+    .rank-box {
+      background: var(--surface-2); border: 1px solid var(--gold-border); border-radius: 16px;
+      padding: 12px 16px; min-width: 210px;
+    }
+    .subject-art {
+      display: flex; align-items: center; justify-content: center; width: 54px; height: 54px;
+      border-radius: 16px; background: var(--surface-2); border: 1px solid var(--line); color: var(--gold-bright); font-size: 22px;
+    }
+
+    .launcher-stack { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+    .launcher-label { font-size: 13px; font-weight: 800; color: var(--muted); margin-bottom: 6px; display: block; }
+    .choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 8px; }
+    .choice-btn {
+      padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line);
+      background: var(--surface-2); color: var(--text); font-family: inherit; font-weight: 800; font-size: 13px; cursor: pointer; transition: 0.16s var(--ease);
+    }
+    .choice-btn:hover { border-color: var(--gold-border); }
+    .choice-btn.active { border-color: var(--gold-bright); background: linear-gradient(180deg, var(--gold-bright), var(--gold)); color: var(--gold-ink); }
+
+    .bar { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; border: 1px solid var(--line); }
+    .bar > div { height: 100%; background: linear-gradient(90deg, var(--gold-bright), var(--emerald)); transition: width 0.4s var(--ease); }
+
+    .stage {
+      text-align: center; padding: 30px 18px; border-radius: 20px;
+      background: linear-gradient(180deg, var(--surface-2), color-mix(in srgb, var(--surface-2) 72%, var(--surface-3)));
+      border: 1px solid var(--line); margin: 16px 0;
+    }
+    .word-row { display: inline-flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; direction: ltr; }
+    .word-en { font-family: 'Inter', sans-serif; direction: ltr; font-size: clamp(26px, 5vw, 46px); font-weight: 900; color: var(--gold-bright); }
+    .quran-ayah { font-family: 'Amiri', serif; font-size: clamp(24px, 4vw, 36px); line-height: 2.15; }
+
+    .audio-btn {
+      width: 48px; height: 48px; border-radius: 14px; border: 1px solid var(--gold-border);
+      background: var(--surface); color: var(--gold-bright); font-size: 20px; cursor: pointer; display: inline-grid; place-items: center;
+    }
+    .audio-btn:hover, .audio-btn.speaking { background: var(--gold); color: var(--gold-ink); }
+
+    .input, .select {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--surface-2);
+      color: var(--text); font-family: inherit; font-size: 14px; outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--gold-bright); }
+
+    .opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; margin-top: 14px; }
+    @media (max-width: 640px) { .opts { grid-template-columns: 1fr; } }
+    .opt {
+      padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line);
+      background: var(--surface-2); color: var(--text); font-family: inherit; font-weight: 800; font-size: 14px; text-align: right; cursor: pointer; transition: 0.16s var(--ease);
+    }
+    .opt:hover:not(:disabled) { border-color: var(--gold-border); transform: translateY(-1px); }
+    .opt:disabled { cursor: default; opacity: 0.72; }
+    .opt.ok { border-color: var(--emerald); background: rgba(16,185,129,0.16); color: var(--emerald); opacity: 1; }
+    .opt.bad { border-color: var(--rose); background: rgba(244,63,94,0.16); color: var(--rose); opacity: 1; }
+
+    .fb { margin-top: 14px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); }
+    .fb.ok { border-color: var(--emerald); background: rgba(16,185,129,0.12); }
+    .fb.bad { border-color: var(--rose); background: rgba(244,63,94,0.12); }
+
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 340px; margin: 14px auto 0; }
+    .key {
+      padding: 13px; border-radius: 12px; border: 1px solid var(--line);
+      background: var(--surface-2); color: var(--text); font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 800; cursor: pointer;
+    }
+    .key:hover { border-color: var(--gold-border); }
+
+    .row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 11px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); margin-bottom: 8px;
+    }
+
+    .toast {
+      position: fixed; bottom: calc(22px + env(safe-area-inset-bottom)); right: 22px; z-index: 200;
+      padding: 12px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--gold-border);
+      color: var(--text); font-weight: 800; font-size: 13.5px; box-shadow: var(--shadow);
+      transform: translateY(20px); opacity: 0; transition: 0.25s var(--ease); pointer-events: none;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .hidden { display: none !important; }
+
+    .kbd-hint { font-size: 12px; color: var(--muted); margin-top: 10px; }
+    kbd { padding: 2px 6px; border-radius: 6px; background: var(--surface-3); border: 1px solid var(--line); font-family: 'Inter', sans-serif; font-size: 11px; color: var(--gold-bright); }
+
+    footer {
+      max-width: 1260px; margin: 44px auto 0; padding: 20px;
+      border-top: 1px solid var(--line); color: var(--muted); font-size: 13px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    footer a { color: var(--gold-bright); font-weight: 800; text-decoration: none; }
+  </style>
+</head>
+<body class="splash-active">
+  <div class="top-progress"><div id="topBar"></div></div>
+
+  <div id="evtSplash" aria-hidden="true">
+    <div class="splash-wrap">
+      <div class="splash-ring" id="splashLogo">EVT</div>
+      <div class="splash-sub">للتطوير والتعليم</div>
+      <div class="splash-tag">منصة التعلم التفاعلي</div>
+    </div>
+    <button type="button" class="splash-skip" onclick="dismissSplash()">تخطي ←</button>
+  </div>
+
+  <div id="appShell">
+    <header class="header">
+      <div class="header-inner">
+        <div class="brand" onclick="go('dashboard')">
+          <div class="brand-logo">EVT</div>
+          <div>
+            <div class="brand-title">EVT <span class="chip" style="padding:2px 8px;font-size:11px;">v26</span></div>
+            <div class="brand-sub">للتطوير والتعليم</div>
+          </div>
+        </div>
+        <nav class="nav-pill" aria-label="التنقل">
+          <button class="nav-item active" data-view="dashboard" onclick="go('dashboard')">الرئيسية</button>
+          <button class="nav-item" data-view="english" onclick="go('english')">الإنجليزية</button>
+          <button class="nav-item" data-view="math" onclick="go('math')">الرياضيات</button>
+          <button class="nav-item" data-view="religion" onclick="go('religion')">الدين</button>
+          <button class="nav-item" data-view="lists" onclick="go('lists')">الإتقان والأخطاء</button>
+        </nav>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-surface btn-sm" id="themeBtn" onclick="toggleTheme()">فاتح</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- DASHBOARD -->
+      <section id="view-dashboard">
+        <div class="card card-gold" style="margin-bottom:18px;">
+          <div class="hero-top">
+            <div>
+              <span class="chip violet" id="rankBadge">الرتبة: مبتدئ</span>
+              <h1 style="font-size: clamp(24px, 3.6vw, 34px); font-weight: 900; margin-top:6px;">أهلاً فهد — منصة EVT</h1>
+              <p style="color: var(--muted); margin-top: 6px; max-width: 72ch;">
+                150 كلمة إنجليزية بصوت Siri/Apple الطبيعي على الجوال والآيباد واللابتوب، رياضيات مرتبة حسب القوة مع شرح الخطوات، و64 سؤالاً دينياً مع مراجعة أخطاء حقيقية.
+              </p>
+            </div>
+            <div class="rank-box">
+              <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted);">
+                <span>الهدف اليومي</span>
+                <strong id="goalLabel" style="color:var(--gold-bright);">0 / 20</strong>
+              </div>
+              <div class="bar" style="margin-top:8px;"><div id="goalBar" style="width:0%;"></div></div>
+              <div style="display:flex; gap:6px; margin-top:10px;">
+                <button class="btn btn-surface btn-sm" style="flex:1;" onclick="setGoal(15)">15</button>
+                <button class="btn btn-surface btn-sm" style="flex:1;" onclick="setGoal(25)">25</button>
+                <button class="btn btn-surface btn-sm" style="flex:1;" onclick="setGoal(40)">40</button>
+              </div>
+            </div>
+          </div>
+          <div class="bar" style="margin-top: 16px;"><div id="dashEnBar" style="width: 0%;"></div></div>
+          <div id="dashEnText" style="font-size: 12px; color: var(--muted); margin-top: 6px;">نسبة إتقان الإنجليزية: 0%</div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+              <div><span class="chip">اللغة الإنجليزية</span><h2 style="font-size:20px; font-weight:900; margin-top:6px;">الإنجليزية</h2></div>
+              <div class="subject-art">🔊</div>
+            </div>
+            <p style="color:var(--muted); font-size:14px; margin-top:8px;">نطق طبيعي بأصوات Siri/Apple، تحكم بالسرعة، وقبول المرادفات والعامية.</p>
+            <div style="margin-top:14px;"><button class="btn btn-gold" style="width:100%;" onclick="go('english')">دخول إلى الإنجليزية</button></div>
+          </div>
+          <div class="card">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+              <div><span class="chip sky">الرياضيات</span><h2 style="font-size:20px; font-weight:900; margin-top:6px;">الرياضيات</h2></div>
+              <div class="subject-art">∑</div>
+            </div>
+            <p style="color:var(--muted); font-size:14px; margin-top:8px;">ترتيب حسب القوة (1/10 إلى 10/10)، شرح للحل، ومراجعة الأخطاء.</p>
+            <div style="margin-top:14px;"><button class="btn btn-gold" style="width:100%;" onclick="go('math')">دخول إلى الرياضيات</button></div>
+          </div>
+          <div class="card">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+              <div><span class="chip ok">الدين</span><h2 style="font-size:20px; font-weight:900; margin-top:6px;">الدين</h2></div>
+              <div class="subject-art">☾</div>
+            </div>
+            <p style="color:var(--muted); font-size:14px; margin-top:8px;">64 سؤالاً بترتيب تصاعدي مع حفظ الأسئلة المتعثرة للمراجعة.</p>
+            <div style="margin-top:14px;"><button class="btn btn-gold" style="width:100%;" onclick="go('religion')">دخول إلى الدين</button></div>
+          </div>
+        </div>
+
+        <div class="grid-hero">
+          <div class="card">
+            <span class="chip sky">إحصائياتك</span>
+            <div class="grid-stat" style="margin-top: 14px;">
+              <div class="row" style="margin:0; flex-direction:column; align-items:flex-start;"><span style="font-size:12px; color:var(--muted);">مجموع النقاط</span><strong id="mXp" style="font-size:22px; color:var(--gold-bright);">0</strong></div>
+              <div class="row" style="margin:0; flex-direction:column; align-items:flex-start;"><span style="font-size:12px; color:var(--muted);">نسبة النجاح</span><strong id="mRate" style="font-size:22px; color:var(--sky);">0%</strong></div>
+              <div class="row" style="margin:0; flex-direction:column; align-items:flex-start;"><span style="font-size:12px; color:var(--muted);">صحيحة</span><strong id="mOk" style="font-size:22px; color:var(--emerald);">0</strong></div>
+              <div class="row" style="margin:0; flex-direction:column; align-items:flex-start;"><span style="font-size:12px; color:var(--muted);">خاطئة</span><strong id="mBad" style="font-size:22px; color:var(--rose);">0</strong></div>
+              <div class="row" style="margin:0; flex-direction:column; align-items:flex-start;"><span style="font-size:12px; color:var(--muted);">الاختبارات</span><strong id="mTests" style="font-size:20px;">0</strong></div>
+              <div class="row" style="margin:0; flex-direction:column; align-items:flex-start;"><span style="font-size:12px; color:var(--muted);">السلسلة</span><strong id="mStreak" style="font-size:20px;">0</strong></div>
+            </div>
+            <div id="subjectStatsBox" style="margin-top:14px;"></div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:16px; font-weight:900; margin-bottom:10px;">نسبة النجاح حسب المادة</h3>
+            <div id="statsChartWrap"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <h3 style="font-size:17px; font-weight:900;">سجل آخر الاختبارات</h3>
+            <span class="chip" id="todayBadge">تعلمت اليوم: 0</span>
+          </div>
+          <div id="historyBox"></div>
+        </div>
+      </section>
+
+      <!-- ENGLISH -->
+      <section id="view-english" class="hidden">
+        <div class="card card-gold" style="margin-bottom:16px;" id="enLauncher">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <span class="chip">اللغة الإنجليزية</span>
+              <h2 style="font-size:22px; font-weight:900; margin-top:6px;">إعداد اختبار الإنجليزية</h2>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <select id="enAccent" class="select" style="width:auto;" onchange="S.accent=this.value; save(); updateVoiceLabel();">
+                <option value="en-US">أمريكي (US) — Siri / طبيعي</option>
+                <option value="en-GB">بريطاني (UK) — Siri / طبيعي</option>
+              </select>
+              <select id="enRate" class="select" style="width:auto;" onchange="S.rate=Number(this.value); save();">
+                <option value="0.82">بطيء (0.8x)</option>
+                <option value="0.94" selected>طبيعي (0.94x)</option>
+                <option value="1.08">سريع (1.08x)</option>
+              </select>
+              <button type="button" class="btn btn-surface btn-sm" onclick="speakWord('Welcome to EVT Education')">🔊 تجربة الصوت</button>
+            </div>
+          </div>
+          <div id="voicePickedInfo" style="font-size:12px; color:var(--muted); margin-top:6px;"></div>
+          <div class="launcher-stack">
+            <div>
+              <span class="launcher-label">1) نوع الاختبار</span>
+              <div class="choice-grid" id="enTypeChoices">
+                <button type="button" class="choice-btn active" data-val="mixed" onclick="pickChoice('enTypeChoices', this)">شامل (كتابة + خيارات)</button>
+                <button type="button" class="choice-btn" data-val="translate" onclick="pickChoice('enTypeChoices', this)">كتابة</button>
+                <button type="button" class="choice-btn" data-val="mcq" onclick="pickChoice('enTypeChoices', this)">4 خيارات</button>
+                <button type="button" class="choice-btn" data-val="review" onclick="pickChoice('enTypeChoices', this)">مراجعة الأخطاء</button>
+              </div>
+            </div>
+            <div>
+              <span class="launcher-label">2) الصعوبة</span>
+              <div class="choice-grid" id="enDiffChoices">
+                <button type="button" class="choice-btn active" data-val="easy" onclick="pickChoice('enDiffChoices', this)">سهل (Easy)</button>
+                <button type="button" class="choice-btn" data-val="medium" onclick="pickChoice('enDiffChoices', this)">متوسط (Medium)</button>
+                <button type="button" class="choice-btn" data-val="hard" onclick="pickChoice('enDiffChoices', this)">صعب (Hard)</button>
+                <button type="button" class="choice-btn" data-val="impossible" onclick="pickChoice('enDiffChoices', this)">مستحيل (Impossible)</button>
+              </div>
+            </div>
+            <button type="button" class="btn btn-gold" style="width:100%;" onclick="startEnQuiz()">ابدأ الاختبار</button>
+          </div>
+        </div>
+
+        <div class="card hidden" id="enQuizCard">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="chip sky" id="enMeta">سؤال 1 / 12</span>
+            <span class="chip ok" id="enScore">النقاط: 0</span>
+          </div>
+          <div class="stage">
+            <div class="word-row">
+              <div class="word-en" id="enWord">Water</div>
+              <button type="button" class="audio-btn" id="enAudioBtn" onclick="speakWord(enCur?.en, this)">🔊</button>
+            </div>
+            <div style="font-size:13px; color:var(--muted); margin-top:8px;" id="enPos">نوع الكلمة: اسم</div>
+          </div>
+          <div id="enInputWrap"></div>
+          <div id="enMcqWrap" class="opts hidden"></div>
+          <div id="enFb" class="fb hidden"></div>
+          <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-gold" id="enCheckBtn" onclick="checkEnTyped()">تحقق من الإجابة</button>
+            <button class="btn btn-emerald hidden" id="enNextBtn" onclick="nextEnQuestion()">التالي</button>
+            <button class="btn btn-surface hidden" id="enPauseBtn" onclick="toggleAuto()">إيقاف العدّاد</button>
+            <button class="btn btn-surface" onclick="showLauncher('enLauncher','enQuizCard')">تغيير الإعدادات</button>
+          </div>
+          <div class="kbd-hint">اختصارات: <kbd>1</kbd>-<kbd>4</kbd> للخيارات • <kbd>Enter</kbd> للتحقق/التالي • <kbd>R</kbd> لإعادة النطق</div>
+        </div>
+      </section>
+
+      <!-- MATH -->
+      <section id="view-math" class="hidden">
+        <div class="card card-gold" style="margin-bottom:16px;" id="mathLauncher">
+          <span class="chip sky">الرياضيات</span>
+          <h2 style="font-size:22px; font-weight:900; margin-top:6px;">إعداد اختبار الرياضيات (مرتبة حسب القوة)</h2>
+          <div class="launcher-stack">
+            <div>
+              <span class="launcher-label">1) نوع الاختبار</span>
+              <div class="choice-grid" id="mathTypeChoices">
+                <button type="button" class="choice-btn active" data-val="all" onclick="pickChoice('mathTypeChoices', this)">شامل العمليات</button>
+                <button type="button" class="choice-btn" data-val="+" onclick="pickChoice('mathTypeChoices', this)">الجمع (+)</button>
+                <button type="button" class="choice-btn" data-val="-" onclick="pickChoice('mathTypeChoices', this)">الطرح (−)</button>
+                <button type="button" class="choice-btn" data-val="*" onclick="pickChoice('mathTypeChoices', this)">الضرب (×)</button>
+                <button type="button" class="choice-btn" data-val="/" onclick="pickChoice('mathTypeChoices', this)">القسمة (÷)</button>
+                <button type="button" class="choice-btn" data-val="exam" onclick="pickChoice('mathTypeChoices', this)">اختبار 10 مسائل</button>
+                <button type="button" class="choice-btn" data-val="mistakes" onclick="pickChoice('mathTypeChoices', this)">مراجعة أخطائي</button>
+              </div>
+            </div>
+            <div>
+              <span class="launcher-label">2) الصعوبة</span>
+              <div class="choice-grid" id="mathDiffChoices">
+                <button type="button" class="choice-btn active" data-val="easy" onclick="pickChoice('mathDiffChoices', this)">سهل (قوة 1-2)</button>
+                <button type="button" class="choice-btn" data-val="medium" onclick="pickChoice('mathDiffChoices', this)">متوسط (قوة 3-5)</button>
+                <button type="button" class="choice-btn" data-val="hard" onclick="pickChoice('mathDiffChoices', this)">صعب (قوة 6-8)</button>
+                <button type="button" class="choice-btn" data-val="impossible" onclick="pickChoice('mathDiffChoices', this)">مستحيل (قوة 9-10)</button>
+              </div>
+            </div>
+            <button type="button" class="btn btn-gold" style="width:100%;" onclick="startMathSession()">ابدأ الاختبار</button>
+          </div>
+        </div>
+
+        <div class="grid-hero hidden" id="mathQuizGrid">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <span class="chip sky" id="mathProg">مسألة 1</span>
+              <span class="chip" id="mathPowerChip">قوة: 1/10</span>
+              <span class="chip" id="mathTime">0.0s</span>
+            </div>
+            <div class="stage"><div class="word-en" id="mathEq">6 + 4 = ?</div></div>
+            <input id="mathAns" class="input" inputmode="numeric" placeholder="أدخل الإجابة أو استخدم لوحة الأرقام" style="text-align:center; font-family:'Inter',sans-serif; font-weight:800;" onkeydown="if(event.key==='Enter')checkMath()" />
+            <div class="keypad" id="keypad"></div>
+            <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-gold" id="mathCheckBtn" style="flex:1;" onclick="checkMath()">تحقق</button>
+              <button class="btn btn-surface" onclick="backspaceMath()">⌫</button>
+              <button class="btn btn-surface" onclick="if(!mDone) document.getElementById('mathAns').value=''">مسح</button>
+              <button class="btn btn-emerald hidden" id="mathNextBtn" onclick="nextMathAction()">التالي</button>
+              <button class="btn btn-surface hidden" id="mathPauseBtn" onclick="toggleAuto()">إيقاف العدّاد</button>
+              <button class="btn btn-surface" onclick="showLauncher('mathLauncher','mathQuizGrid')">تغيير النوع</button>
+            </div>
+            <div id="mathFb" class="fb hidden"></div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:17px; font-weight:900; margin-bottom:10px;">نقاط القوة والضعف</h3>
+            <div id="mathBreakdown"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RELIGION -->
+      <section id="view-religion" class="hidden">
+        <div class="card card-gold" style="margin-bottom:16px;" id="relLauncher">
+          <span class="chip ok">الدين</span>
+          <h2 style="font-size:22px; font-weight:900; margin-top:6px;">إعداد اختبار الدين (مرتبة حسب القوة)</h2>
+          <div class="launcher-stack">
+            <div>
+              <span class="launcher-label">1) نوع الاختبار</span>
+              <div class="choice-grid" id="relTypeChoices">
+                <button type="button" class="choice-btn active" data-val="quran" onclick="pickChoice('relTypeChoices', this)">القرآن الكريم</button>
+                <button type="button" class="choice-btn" data-val="rulings" onclick="pickChoice('relTypeChoices', this)">أحكام الأفعال</button>
+                <button type="button" class="choice-btn" data-val="all" onclick="pickChoice('relTypeChoices', this)">شامل الدين</button>
+                <button type="button" class="choice-btn" data-val="mistakes" onclick="pickChoice('relTypeChoices', this)">مراجعة أخطائي</button>
+              </div>
+            </div>
+            <div>
+              <span class="launcher-label">2) الصعوبة</span>
+              <div class="choice-grid" id="relDiffChoices">
+                <button type="button" class="choice-btn active" data-val="easy" onclick="pickChoice('relDiffChoices', this)">سهل (قوة 1-3)</button>
+                <button type="button" class="choice-btn" data-val="medium" onclick="pickChoice('relDiffChoices', this)">متوسط (قوة 4-6)</button>
+                <button type="button" class="choice-btn" data-val="hard" onclick="pickChoice('relDiffChoices', this)">صعب (قوة 6-8)</button>
+                <button type="button" class="choice-btn" data-val="impossible" onclick="pickChoice('relDiffChoices', this)">مستحيل (قوة 8-10)</button>
+              </div>
+            </div>
+            <button type="button" class="btn btn-gold" style="width:100%;" onclick="startRelSession()">ابدأ الاختبار</button>
+          </div>
+        </div>
+
+        <div class="card hidden" id="relQuizCard">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="chip ok" id="relBadge">القرآن الكريم</span>
+            <span class="chip" id="relPowerChip">قوة: 1/10</span>
+            <span class="chip sky" id="relMeta">1 / 8</span>
+          </div>
+          <div class="stage">
+            <span class="chip" id="relSubTag">إكمال آية</span>
+            <div class="quran-ayah" id="relPrompt" style="margin-top:10px;"></div>
+            <div id="relCtx" style="font-size:13px; color:var(--muted); margin-top:6px;"></div>
+          </div>
+          <div id="relOpts" class="opts"></div>
+          <div id="relFb" class="fb hidden"></div>
+          <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-emerald hidden" id="relNextBtn" onclick="nextRelQuestion()">التالي</button>
+            <button class="btn btn-surface hidden" id="relPauseBtn" onclick="toggleAuto()">إيقاف العدّاد</button>
+            <button class="btn btn-surface" onclick="showLauncher('relLauncher','relQuizCard')">تغيير الإعدادات</button>
+          </div>
+          <div class="kbd-hint">اختصارات: <kbd>1</kbd>-<kbd>4</kbd> للخيارات • <kbd>Enter</kbd> للانتقال للتالي</div>
+        </div>
+      </section>
+
+      <!-- LISTS -->
+      <section id="view-lists" class="hidden">
+        <div class="grid-3">
+          <div class="card"><h3 style="font-size:17px; font-weight:900; margin-bottom:10px;">الإنجليزية — تحتاج مراجعة</h3><div id="badList"></div></div>
+          <div class="card"><h3 style="font-size:17px; font-weight:900; margin-bottom:10px;">الرياضيات والدين — أخطاء محفوظة</h3><div id="mistakesList"></div></div>
+          <div class="card"><h3 style="font-size:17px; font-weight:900; margin-bottom:10px;">الكلمات المتقنة</h3><div id="goodList"></div></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>جميع الحقوق محفوظة لـ <strong>Everything</strong> — <strong>EVT | للتطوير والتعليم</strong></div>
+      <div>تيك توك: <a href="https://www.tiktok.com/@ff1ia" target="_blank" rel="noopener noreferrer">@ff1ia</a></div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const KEY = 'evt_education_state_v25';
+
+    const RAW_WORDS = [
+      [1,'Water','اسم','ماء','I drink water daily.','أشرب الماء يومياً.'],
+      [1,'Book','اسم','كتاب','This book is short.','هذا الكتاب قصير.'],
+      [1,'Sun','اسم','شمس','The sun is bright.','الشمس مشرقة.'],
+      [1,'Moon','اسم','قمر','The moon is clear.','القمر واضح.'],
+      [1,'Door','اسم','باب','Open the door.','افتح الباب.'],
+      [1,'School','اسم','مدرسة','School starts early.','المدرسة تبدأ مبكراً.'],
+      [1,'House','اسم','منزل','Our house is near.','منزلنا قريب.'],
+      [1,'Cat','اسم','قطة','The cat is sleeping.','القطة نائمة.'],
+      [1,'Dog','اسم','كلب','The dog is loyal.','الكلب وفي.'],
+      [1,'Apple','اسم','تفاحة','Eat a fresh apple.','كل تفاحة طازجة.'],
+      [1,'Bread','اسم','خبز','Warm bread tastes good.','الخبز الدافئ لذيذ.'],
+      [1,'Milk','اسم','حليب','Milk is healthy.','الحليب صحي.'],
+      [1,'Car','اسم','سيارة','The car is fast.','السيارة سريعة.'],
+      [1,'Tree','اسم','شجرة','A green tree.','شجرة خضراء.'],
+      [1,'Pen','اسم','قلم','Write with a pen.','اكتب بقلم.'],
+      [1,'Chair','اسم','كرسي','Sit on the chair.','اجلس على الكرسي.'],
+      [1,'Table','اسم','طاولة','A wooden table.','طاولة خشبية.'],
+      [1,'Bed','اسم','سرير','Make your bed.','رتب سريرك.'],
+      [1,'Day','اسم','يوم','A sunny day.','يوم مشمس.'],
+      [1,'Night','اسم','ليل','Quiet night.','ليل هادئ.'],
+      [1,'Boy','اسم','ولد','A young boy.','ولد صغير.'],
+      [1,'Girl','اسم','بنت','A smart girl.','بنت ذكية.'],
+      [1,'Friend','اسم','صديق','Good friend.','صديق جيد.'],
+      [1,'Food','اسم','طعام','Simple food.','طعام بسيط.'],
+      [1,'Hand','اسم','يد','Clean hands.','أيدٍ نظيفة.'],
+      [1,'Eye','اسم','عين','Healthy eyes.','عيون سليمة.'],
+      [1,'Big','صفة','كبير','Big room.','غرفة كبيرة.'],
+      [1,'Small','صفة','صغير','Small bag.','حقيبة صغيرة.'],
+      [1,'Hot','صفة','حار','Hot tea.','شاي ساخن.'],
+      [1,'Cold','صفة','بارد','Cold water.','ماء بارد.'],
+      [2,'Travel','فعل','يسافر','We travel often.','نسافر كثيراً.'],
+      [2,'Weather','اسم','طقس','Nice weather.','طقس جميل.'],
+      [2,'Market','اسم','سوق','Local market.','سوق محلي.'],
+      [2,'Answer','اسم','إجابة','Clear answer.','إجابة واضحة.'],
+      [2,'Question','اسم','سؤال','Easy question.','سؤال سهل.'],
+      [2,'Learn','فعل','يتعلم','Learn daily.','تعلم يومياً.'],
+      [2,'Teach','فعل','يعلم','Teach math.','علّم الرياضيات.'],
+      [2,'Worker','اسم','عامل','Hard worker.','عامل مجتهد.'],
+      [2,'City','اسم','مدينة','Busy city.','مدينة مزدحمة.'],
+      [2,'Village','اسم','قرية','Calm village.','قرية هادئة.'],
+      [2,'Bridge','اسم','جسر','New bridge.','جسر جديد.'],
+      [2,'Ticket','اسم','تذكرة','Bus ticket.','تذكرة حافلة.'],
+      [2,'Price','اسم','سعر','Fair price.','سعر عادل.'],
+      [2,'Healthy','صفة','صحي','Healthy diet.','نظام صحي.'],
+      [2,'Busy','صفة','مشغول','Busy week.','أسبوع مشغول.'],
+      [2,'Early','ظرف','مبكراً','Arrive early.','احضر مبكراً.'],
+      [2,'Late','ظرف','متأخر','Not late.','ليس متأخراً.'],
+      [2,'Always','ظرف','دائماً','Always honest.','صادق دائماً.'],
+      [2,'Never','ظرف','أبداً','Never quit.','لا تستسلم أبداً.'],
+      [2,'Help','فعل','يساعد','Help others.','ساعد الآخرين.'],
+      [2,'Build','فعل','يبني','Build trust.','ابنِ الثقة.'],
+      [2,'Clean','صفة','نظيف','Clean desk.','مكتب نظيف.'],
+      [2,'Safe','صفة','آمن','Safe place.','مكان آمن.'],
+      [2,'Language','اسم','لغة','Arabic language.','اللغة العربية.'],
+      [2,'Message','اسم','رسالة','Short message.','رسالة قصيرة.'],
+      [2,'Garden','اسم','حديقة','Public garden.','حديقة عامة.'],
+      [2,'River','اسم','نهر','Long river.','نهر طويل.'],
+      [2,'Forest','اسم','غابة','Dense forest.','غابة كثيفة.'],
+      [2,'Map','اسم','خريطة','World map.','خريطة العالم.'],
+      [2,'Gift','اسم','هدية','Kind gift.','هدية لطيفة.'],
+      [3,'Achieve','فعل','يحقق','Achieve goals.','حقق الأهداف.'],
+      [3,'Improve','فعل','يحسن','Improve skills.','حسّن المهارات.'],
+      [3,'Decision','اسم','قرار','Wise decision.','قرار حكيم.'],
+      [3,'Challenge','اسم','تحدي','New challenge.','تحدٍ جديد.'],
+      [3,'Effort','اسم','جهد','Real effort.','جهد حقيقي.'],
+      [3,'Habit','اسم','عادة','Daily habit.','عادة يومية.'],
+      [3,'Solution','اسم','حل','Smart solution.','حل ذكي.'],
+      [3,'Reason','اسم','سبب','Main reason.','السبب الرئيسي.'],
+      [3,'Result','اسم','نتيجة','Final result.','النتيجة النهائية.'],
+      [3,'Support','فعل','يدعم','Support team.','ادعم الفريق.'],
+      [3,'Notice','فعل','يلاحظ','Notice details.','لاحظ التفاصيل.'],
+      [3,'Protect','فعل','يحمي','Protect data.','احمِ البيانات.'],
+      [3,'Accurate','صفة','دقيق','Accurate notes.','ملاحظات دقيقة.'],
+      [3,'Patient','صفة','صبور','Patient mentor.','مرشد صبور.'],
+      [3,'Similar','صفة','مشابه','Similar style.','أسلوب مشابه.'],
+      [3,'Rare','صفة','نادر','Rare coin.','عملة نادرة.'],
+      [3,'Supply','اسم','إمداد','Power supply.','إمداد الطاقة.'],
+      [3,'Demand','اسم','طلب','High demand.','طلب مرتفع.'],
+      [3,'Benefit','اسم','فائدة','Key benefit.','فائدة أساسية.'],
+      [3,'Mistake','اسم','خطأ','Fix mistakes.','أصلح الأخطاء.'],
+      [3,'Source','اسم','مصدر','Trusted source.','مصدر موثوق.'],
+      [3,'Purpose','اسم','هدف','Clear purpose.','هدف واضح.'],
+      [3,'Method','اسم','طريقة','Proven method.','طريقة مجربة.'],
+      [3,'Schedule','اسم','جدول','Study schedule.','جدول مذاكرة.'],
+      [3,'Progress','اسم','تقدم','Steady progress.','تقدم ثابت.'],
+      [3,'Compare','فعل','يقارن','Compare plans.','قارن الخطط.'],
+      [3,'Explain','فعل','يشرح','Explain clearly.','اشرح بوضوح.'],
+      [3,'Accept','فعل','يقبل','Accept advice.','اقبل النصيحة.'],
+      [3,'Refuse','فعل','يرفض','Refuse spam.','ارفض الرسائل المزعجة.'],
+      [3,'Gradual','صفة','تدريجي','Gradual shift.','تحول تدريجي.'],
+      [4,'Analyze','فعل','يحلل','Analyze logs.','حلل السجلات.'],
+      [4,'Evidence','اسم','دليل','Strong evidence.','دليل قوي.'],
+      [4,'Relevant','صفة','ذو صلة','Relevant facts.','حقائق ذات صلة.'],
+      [4,'Efficient','صفة','كفء','Efficient code.','كود كفء.'],
+      [4,'Constraint','اسم','قيد','Budget constraint.','قيد الميزانية.'],
+      [4,'Evaluate','فعل','يقيم','Evaluate risks.','قيّم المخاطر.'],
+      [4,'Priority','اسم','أولوية','Top priority.','أولوية قصوى.'],
+      [4,'Consequence','اسم','عاقبة','Direct consequence.','عاقبة مباشرة.'],
+      [4,'Flexible','صفة','مرن','Flexible UI.','واجهة مرنة.'],
+      [4,'Reliable','صفة','موثوق','Reliable API.','واجهة موثوقة.'],
+      [4,'Acknowledge','فعل','يقر','Acknowledge receipt.','أقر بالاستلام.'],
+      [4,'Clarify','فعل','يوضح','Clarify terms.','وضح الشروط.'],
+      [4,'Collaborate','فعل','يتعاون','Collaborate remotely.','تعاون عن بعد.'],
+      [4,'Contribute','فعل','يساهم','Contribute fixes.','ساهم بالإصلاحات.'],
+      [4,'Indicator','اسم','مؤشر','Key indicator.','مؤشر رئيسي.'],
+      [4,'Objective','اسم','هدف','Measurable objective.','هدف قابل للقياس.'],
+      [4,'Perspective','اسم','منظور','Fresh perspective.','منظور جديد.'],
+      [4,'Potential','اسم','إمكانية','High potential.','إمكانات عالية.'],
+      [4,'Maintain','فعل','يحافظ','Maintain quality.','حافظ على الجودة.'],
+      [4,'Adapt','فعل','يتكيف','Adapt quickly.','تكيف سريعاً.'],
+      [4,'Complex','صفة','معقد','Complex logic.','منطق معقد.'],
+      [4,'Distinct','صفة','مميز','Distinct badge.','شارة مميزة.'],
+      [4,'Impact','اسم','تأثير','Positive impact.','تأثير إيجابي.'],
+      [4,'Outcome','اسم','نتيجة','Expected outcome.','النتيجة المتوقعة.'],
+      [4,'Verify','فعل','يتحقق','Verify builds.','تحقق من البناء.'],
+      [4,'Summary','اسم','ملخص','Brief summary.','ملخص موجز.'],
+      [4,'Strategy','اسم','استراتيجية','Growth strategy.','استراتيجية نمو.'],
+      [4,'Feature','اسم','ميزة','Core feature.','ميزة أساسية.'],
+      [4,'Limit','اسم','حد','Rate limit.','حد المعدل.'],
+      [4,'Articulate','صفة','فصيح التعبير','Articulate speaker.','متحدث فصيح.'],
+      [5,'Ambiguous','صفة','غامض','Ambiguous prompt.','طلب غامض.'],
+      [5,'Synthesize','فعل','يدمج','Synthesize notes.','ادمج الملاحظات.'],
+      [5,'Mitigate','فعل','يخفف','Mitigate latency.','خفف التأخير.'],
+      [5,'Paradigm','اسم','نموذج فكري','New paradigm.','نموذج جديد.'],
+      [5,'Pragmatic','صفة','عملي','Pragmatic fix.','إصلاح عملي.'],
+      [5,'Ubiquitous','صفة','منتشر في كل مكان','Ubiquitous cloud.','سحابة منتشرة.'],
+      [5,'Corroborate','فعل','يؤكد','Corroborate claims.','أكد الادعاءات.'],
+      [5,'Nuance','اسم','دقة معنى','Subtle nuance.','دقة معنى خفية.'],
+      [5,'Resilient','صفة','مرن التحمل','Resilient queue.','طابور مرن.'],
+      [5,'Empirical','صفة','تجريبي','Empirical proof.','برهان تجريبي.'],
+      [5,'Exacerbate','فعل','يفاقم','Exacerbate debt.','يفاقم الديون.'],
+      [5,'Deteriorate','فعل','يتدهور','Deteriorate fast.','يتدهور سريعاً.'],
+      [5,'Inference','اسم','استنتاج','Valid inference.','استنتاج صحيح.'],
+      [5,'Coherent','صفة','متماسك','Coherent spec.','مواصفة متماسكة.'],
+      [5,'Scrutinize','فعل','يدقق','Scrutinize diff.','دقق التغييرات.'],
+      [5,'Feasible','صفة','قابل للتنفيذ','Feasible scope.','نطاق قابل للتنفيذ.'],
+      [5,'Intrinsic','صفة','متأصل','Intrinsic value.','قيمة متأصلة.'],
+      [5,'Redundant','صفة','زائد عن الحاجة','Redundant check.','فحص زائد.'],
+      [5,'Discrepancy','اسم','تناقض','Data discrepancy.','تناقض البيانات.'],
+      [5,'Consensus','اسم','إجماع','Team consensus.','إجماع الفريق.'],
+      [5,'Volatile','صفة','متقلب','Volatile state.','حالة متقلبة.'],
+      [5,'Substantiate','فعل','يثبت بالدليل','Substantiate thesis.','أثبت الأطروحة.'],
+      [5,'Prevalent','صفة','سائد','Prevalent issue.','مشكلة سائدة.'],
+      [5,'Autonomous','صفة','مستقل','Autonomous loop.','حلقة مستقلة.'],
+      [5,'Equilibrium','اسم','توازن','System equilibrium.','توازن النظام.'],
+      [5,'Lucid','صفة','واضح جلي','Lucid prose.','نثر واضح.'],
+      [5,'Concur','فعل','يتفق','Experts concur.','يتفق الخبراء.'],
+      [5,'Axiom','اسم','بديهية','Design axiom.','بديهية تصميم.'],
+      [5,'Eloquent','صفة','بليغ','Eloquent talk.','حديث بليغ.'],
+      [5,'Catalyst','اسم','محفز','Key catalyst.','محفز رئيسي.']
+    ];
+    const WORDS = RAW_WORDS.map((w, i) => ({ id: i+1, level: w[0], en: w[1], pos: w[2], ar: w[3], exEn: w[4], exAr: w[5] }));
+
+    const AR_SYNONYMS = {
+      water:['ماء','موية','مية','مويا'], book:['كتاب','مجلد','دفتر'], sun:['شمس','الشمس'], moon:['قمر','القمر'],
+      door:['باب','مدخل'], school:['مدرسة','مدرستي','معهد'], house:['منزل','بيت','دار','حوش','سكن'],
+      cat:['قطة','بسة','بس','قط'], dog:['كلب','جعري'], apple:['تفاحة','تفاح'], bread:['خبز','عيش','خبزة'],
+      milk:['حليب','لبن'], car:['سيارة','موتر','عربة'], tree:['شجرة','شجر'], pen:['قلم'], chair:['كرسي','مقعد'],
+      table:['طاولة','منضدة','مكتب'], bed:['سرير','تخت'], day:['يوم','نهار'], night:['ليل','مساء'],
+      boy:['ولد','صبي'], girl:['بنت','فتاة'], friend:['صديق','خوي','رفيق','صاحب'], food:['طعام','اكل','أكل'],
+      hand:['يد','كف','ايد'], eye:['عين','عيون'], big:['كبير','ضخم'], small:['صغير'], hot:['حار','حامي','ساخن'],
+      cold:['بارد','ساقع'], bridge:['جسر','كوبري'], weather:['طقس','جو','الجو'], answer:['اجابة','إجابة','رد','جواب'],
+      early:['مبكرا','مبكراً','بدري'], always:['دائما','دائماً','دايم'], mistake:['خطا','خطأ','غلط']
+    };
+
+    const QURAN = [
+      { id:'q1', level: 1, mode: 'complete', prompt: 'قُلْ هُوَ اللَّهُ أَحَدٌ • اللَّهُ الصَّمَدُ • ...', ans: 'لَمْ يَلِدْ وَلَمْ يُولَدْ', surah: 'الإخلاص', opts: ['لَمْ يَلِدْ وَلَمْ يُولَدْ','وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ','إِيَّاكَ نَعْبُدُ','مِنْ شَرِّ مَا خَلَقَ'] },
+      { id:'q2', level: 1, mode: 'surah', prompt: '﴿ إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ ﴾', ans: 'الكوثر', surah: 'الكوثر', opts: ['الكوثر','الماعون','قريش','الفيل'] },
+      { id:'q3', level: 1, mode: 'complete', prompt: 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ ...', ans: 'نَسْتَعِينُ', surah: 'الفاتحة', opts: ['نَسْتَعِينُ','نَسْتَغْفِرُ','نَتَوَكَّلُ','نُطِيعُ'] },
+      { id:'q4', level: 1, mode: 'surah', prompt: '﴿ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ﴾', ans: 'الفلق', surah: 'الفلق', opts: ['الفلق','الناس','الإخلاص','المسد'] },
+      { id:'q5', level: 1, mode: 'complete', prompt: 'فَصَلِّ لِرَبِّكَ ...', ans: 'وَانْحَرْ', surah: 'الكوثر', opts: ['وَانْحَرْ','وَاسْتَغْفِرْ','وَسَبِّحْ','وَاتْلُ'] },
+      { id:'q6', level: 1, mode: 'surah', prompt: '﴿ قُلْ أَعُوذُ بِرَبِّ النَّاسِ ﴾', ans: 'الناس', surah: 'الناس', opts: ['الناس','الفلق','الإخلاص','قريش'] },
+      { id:'q7', level: 1, mode: 'complete', prompt: 'الْحَمْدُ لِلَّهِ رَبِّ ...', ans: 'الْعَالَمِينَ', surah: 'الفاتحة', opts: ['الْعَالَمِينَ','الْمُتَّقِينَ','السَّمَاوَاتِ','الْعَرْشِ'] },
+      { id:'q8', level: 1, mode: 'surah', prompt: '﴿ تَبَّتْ يَدَا أَبِي لَهَبٍ ﴾', ans: 'المسد', surah: 'المسد', opts: ['المسد','النصر','الكافرون','الفيل'] },
+      { id:'q9', level: 2, mode: 'complete', prompt: 'وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ ...', ans: 'وَارْكَعُوا مَعَ الرَّاكِعِينَ', surah: 'البقرة', opts: ['وَارْكَعُوا مَعَ الرَّاكِعِينَ','وَاتَّقُوا اللَّهَ','إِنَّ اللَّهَ مَعَ الصَّابِرِينَ','فَصَلِّ لِرَبِّكَ'] },
+      { id:'q10', level: 2, mode: 'surah', prompt: '﴿ فَبِأَيِّ آلَاءِ رَبِّكُمَا تُكَذِّبَانِ ﴾', ans: 'الرحمن', surah: 'الرحمن', opts: ['الرحمن','الملك','يس','الواقعة'] },
+      { id:'q11', level: 2, mode: 'surah', prompt: '﴿ وَالتِّينِ وَالزَّيْتُونِ ﴾', ans: 'التين', surah: 'التين', opts: ['التين','العلق','القدر','البينة'] },
+      { id:'q12', level: 2, mode: 'complete', prompt: 'وَلَا تَقْرَبُوا الزِّنَا إِنَّهُ كَانَ ...', ans: 'فَاحِشَةً وَسَاءَ سَبِيلًا', surah: 'الإسراء', opts: ['فَاحِشَةً وَسَاءَ سَبِيلًا','ظُلْمًا كَبِيرًا','إِثْمًا مُبِينًا','عَدُوًّا مُبِينًا'] },
+      { id:'q13', level: 2, mode: 'surah', prompt: '﴿ إِنَّا أَنْزَلْنَاهُ فِي لَيْلَةِ الْقَدْرِ ﴾', ans: 'القدر', surah: 'القدر', opts: ['القدر','البينة','الزلزلة','العاديات'] },
+      { id:'q14', level: 2, mode: 'complete', prompt: 'إِذَا جَاءَ نَصْرُ اللَّهِ ...', ans: 'وَالْفَتْحُ', surah: 'النصر', opts: ['وَالْفَتْحُ','وَالرَّحْمَةُ','وَالْبَرَكَةُ','وَالنُّورُ'] },
+      { id:'q15', level: 2, mode: 'surah', prompt: '﴿ أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَابِ الْفِيلِ ﴾', ans: 'الفيل', surah: 'الفيل', opts: ['الفيل','قريش','الماعون','الهمزة'] },
+      { id:'q16', level: 2, mode: 'complete', prompt: 'لِإِيلَافِ قُرَيْشٍ • إِيلَافِهِمْ ...', ans: 'رِحْلَةَ الشِّتَاءِ وَالصَّيْفِ', surah: 'قريش', opts: ['رِحْلَةَ الشِّتَاءِ وَالصَّيْفِ','فَلْيَعْبُدُوا رَبَّ هَذَا الْبَيْتِ','أَطْعَمَهُمْ مِنْ جُوعٍ','آمَنَهُمْ مِنْ خَوْفٍ'] },
+      { id:'q17', level: 3, mode: 'surah', prompt: '﴿ إِنَّ اللَّهَ يَأْمُرُ بِالْعَدْلِ وَالْإِحْسَانِ ﴾', ans: 'النحل', surah: 'النحل', opts: ['النحل','المائدة','الشورى','النساء'] },
+      { id:'q18', level: 3, mode: 'complete', prompt: 'وَمَنْ يَتَّقِ اللَّهَ يَجْعَلْ لَهُ مَخْرَجًا ...', ans: 'وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ', surah: 'الطلاق', opts: ['وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ','فَإِنَّ مَعَ الْعُسْرِ يُسْرًا','إِنَّهُ عَلِيمٌ بِذَاتِ الصُّدُورِ','وَلَا تَعْتَدُوا'] },
+      { id:'q19', level: 3, mode: 'surah', prompt: '﴿ وَالْعَادِيَاتِ ضَبْحًا ﴾', ans: 'العاديات', surah: 'العاديات', opts: ['العاديات','القارعة','التكاثر','العصر'] },
+      { id:'q20', level: 3, mode: 'complete', prompt: 'إِنَّ الْإِنْسَانَ لَفِي خُسْرٍ ...', ans: 'إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ', surah: 'العصر', opts: ['إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ','وَتَوَاصَوْا بِالْحَقِّ','فِي أَحْسَنِ تَقْوِيمٍ','لَا رَيْبَ فِيهِ'] },
+      { id:'q21', level: 3, mode: 'surah', prompt: '﴿ تَبَارَكَ الَّذِي بِيَدِهِ الْمُلْكُ ﴾', ans: 'الملك', surah: 'الملك', opts: ['الملك','القلم','الحاقة','المعارج'] },
+      { id:'q22', level: 3, mode: 'complete', prompt: 'أَلْهَاكُمُ التَّكَاثُرُ • حَتَّى زُرْتُمُ ...', ans: 'الْمَقَابِرَ', surah: 'التكاثر', opts: ['الْمَقَابِرَ','الدِّيَارَ','الْقُبُورَ','الْجِبَالَ'] },
+      { id:'q23', level: 3, mode: 'surah', prompt: '﴿ إِذَا زُلْزِلَتِ الْأَرْضُ زِلْزَالَهَا ﴾', ans: 'الزلزلة', surah: 'الزلزلة', opts: ['الزلزلة','القارعة','التكوير','الانفطار'] },
+      { id:'q24', level: 3, mode: 'complete', prompt: 'وَاللَّيْلِ إِذَا يَغْشَى • وَالنَّهَارِ ...', ans: 'إِذَا تَجَلَّى', surah: 'الليل', opts: ['إِذَا تَجَلَّى','إِذَا أَقْبَلَ','إِذَا أَسْفَرَ','إِذَا طَلَعَ'] },
+      { id:'q25', level: 4, mode: 'complete', prompt: 'إِنَّ مَعَ الْعُسْرِ يُسْرًا • ...', ans: 'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا', surah: 'الشرح', opts: ['فَإِنَّ مَعَ الْعُسْرِ يُسْرًا','إِنَّ مَعَ الْعُسْرِ يُسْرًا','وَاللَّهُ غَفُورٌ رَحِيمٌ','لَا تَحْزَنْ إِنَّ اللَّهَ مَعَنَا'] },
+      { id:'q26', level: 4, mode: 'surah', prompt: '﴿ قَدْ أَفْلَحَ الْمُؤْمِنُونَ ﴾', ans: 'المؤمنون', surah: 'المؤمنون', opts: ['المؤمنون','النور','الفرقان','الأنبياء'] },
+      { id:'q27', level: 4, mode: 'complete', prompt: 'وَلَا تَسْتَوِي الْحَسَنَةُ وَلَا السَّيِّئَةُ ...', ans: 'ادْفَعْ بِالَّتِي هِيَ أَحْسَنُ', surah: 'فصلت', opts: ['ادْفَعْ بِالَّتِي هِيَ أَحْسَنُ','فَاسْتَقِمْ كَمَا أُمِرْتَ','وَاللَّهُ بَصِيرٌ بِمَا يَعْمَلُونَ','فَإِذَا الَّذِي بَيْنَكَ وَبَيْنَهُ عَدَاوَةٌ'] },
+      { id:'q28', level: 4, mode: 'surah', prompt: '﴿ سَبِّحِ اسْمَ رَبِّكَ الْأَعْلَى ﴾', ans: 'الأعلى', surah: 'الأعلى', opts: ['الأعلى','الغاشية','الفجر','البلد'] },
+      { id:'q29', level: 4, mode: 'complete', prompt: 'فَأَمَّا مَنْ أَعْطَى وَاتَّقَى ...', ans: 'وَصَدَّقَ بِالْحُسْنَى', surah: 'الليل', opts: ['وَصَدَّقَ بِالْحُسْنَى','فَسَنُيَسِّرُهُ لِلْيُسْرَى','وَمَا يُغْنِي عَنْهُ مَالُهُ','إِنَّ سَعْيَكُمْ لَشَتَّى'] },
+      { id:'q30', level: 4, mode: 'surah', prompt: '﴿ هَلْ أَتَاكَ حَدِيثُ الْغَاشِيَةِ ﴾', ans: 'الغاشية', surah: 'الغاشية', opts: ['الغاشية','الطارق','البروج','البلد'] },
+      { id:'q31', level: 4, mode: 'complete', prompt: 'وَالضُّحَى • وَاللَّيْلِ ...', ans: 'إِذَا سَجَى', surah: 'الضحى', opts: ['إِذَا سَجَى','إِذَا غَابَ','إِذَا أَظْلَمَ','إِذَا بَدَا'] },
+      { id:'q32', level: 4, mode: 'surah', prompt: '﴿ لَا أُقْسِمُ بِهَذَا الْبَلَدِ ﴾', ans: 'البلد', surah: 'البلد', opts: ['البلد','التين','العلق','القدر'] }
+    ];
+
+    const RULINGS = [
+      { id:'r1', level: 1, act: 'برّ الوالدين', ctx: 'الأصل في الواجبات الشرعية', ans: 'واجب', note: 'مأمور به بنصوص صريحة في القرآن والسنة.' },
+      { id:'r2', level: 1, act: 'شرب الخمر', ctx: 'المفاسد العقلية والشرعية', ans: 'حرام', note: 'محرم بالكتاب والسنة والإجماع.' },
+      { id:'r3', level: 1, act: 'الأكل من المباحات الطيبة', ctx: 'الأصل في الأشياء', ans: 'مباح', note: 'الأصل في المطاعم الطيبة الحل.' },
+      { id:'r4', level: 1, act: 'إفشاء السلام', ctx: 'آداب التعامل بين المسلمين', ans: 'مستحب', note: 'من السنن المؤكدة والآداب المحبوبة.' },
+      { id:'r5', level: 1, act: 'عقوق الوالدين', ctx: 'الكبائر', ans: 'حرام', note: 'من كبائر الذنوب المنهي عنها بشدة.' },
+      { id:'r6', level: 1, act: 'الوضوء للصلاة', ctx: 'شروط صحة الصلاة', ans: 'واجب', note: 'شرط لصحة الصلاة لمن يقدر عليه.' },
+      { id:'r7', level: 1, act: 'التبسم في وجه أخيك', ctx: 'الأخلاق الإسلامية', ans: 'مستحب', note: 'من المعروف الذي يُؤجر عليه المسلم.' },
+      { id:'r8', level: 1, act: 'الكتابة بقلم أزرق أو أسود', ctx: 'الأمور العادية', ans: 'مباح', note: 'لا يتعلق به أمر ولا نهي شرعي.' },
+      { id:'r9', level: 2, act: 'السواك عند الوضوء', ctx: 'السنن', ans: 'مستحب', note: 'سنة مستحبة لترغيب النبي ﷺ.' },
+      { id:'r10', level: 2, act: 'الالتفات في الصلاة لغير حاجة', ctx: 'آداب الصلاة', ans: 'مكروه', note: 'مكروه تنزيهاً ما لم تكن هناك حاجة.' },
+      { id:'r11', level: 2, act: 'إخراج زكاة الفطر', ctx: 'الواجبات المالية', ans: 'واجب', note: 'واجبة على المسلم القادر بشروطها.' },
+      { id:'r12', level: 2, act: 'البيع والشراء وقت نداء الجمعة الثاني', ctx: 'أحكام الجمعة', ans: 'حرام', note: 'منهي عنه لقوله تعالى: ﴿ فَاسْعَوْا إِلَى ذِكْرِ اللَّهِ ﴾.' },
+      { id:'r13', level: 2, act: 'المشي باليد اليسرى مع القدرة', ctx: 'الآداب العامة', ans: 'مباح', note: 'الأصل في التصرفات غير المنهي عنها الإباحة.' },
+      { id:'r14', level: 2, act: 'صلاة الوتر', ctx: 'القيام', ans: 'مستحب', note: 'سنة مؤكدة عند جمهور الفقهاء.' },
+      { id:'r15', level: 2, act: 'النوم قبل صلاة العشاء لغير حاجة', ctx: 'آداب الليل', ans: 'مكروه', note: 'مكروه خشية فوات وقت العشاء.' },
+      { id:'r16', level: 2, act: 'الغش في الاختبارات', ctx: 'الأمانة', ans: 'حرام', note: 'من الغش المنهي عنه شرعاً.' },
+      { id:'r17', level: 3, act: 'الخلوة بأجنبية في مكان مغلق', ctx: 'سد الذرائع', ans: 'حرام', note: 'منهي عنها لقول النبي ﷺ.' },
+      { id:'r18', level: 3, act: 'أداء الفرائض الخمس في وقتها', ctx: 'أركان الإسلام', ans: 'واجب', note: 'فرض عين على كل مكلف.' },
+      { id:'r19', level: 3, act: 'الوصال في الصوم', ctx: 'أحكام الصيام', ans: 'مكروه', note: 'مكروه عند الجمهور لما فيه من المشقة.' },
+      { id:'r20', level: 3, act: 'صيام يوم عرفة لغير الحاج', ctx: 'الصيام التطوعي', ans: 'مستحب', note: 'يكفر السنة التي قبله والتي بعده.' },
+      { id:'r21', level: 3, act: 'السفر للتجارة المشروعة', ctx: 'المعاملات', ans: 'مباح', note: 'مباح وقد يثاب عليه بالنية الصالحة.' },
+      { id:'r22', level: 3, act: 'صلة الرحم', ctx: 'الحقوق الاجتماعية', ans: 'واجب', note: 'واجبة وقطيعتها من الكبائر.' },
+      { id:'r23', level: 3, act: 'الوضوء أكثر من ثلاث مرات', ctx: 'صفة الوضوء', ans: 'مكروه', note: 'مكروه لأنه مجاوزة للسنة وإسراف.' },
+      { id:'r24', level: 3, act: 'الصدقة السرّية', ctx: 'الإنفاق', ans: 'مستحب', note: 'من أفضل صور التطوع وأبعدها عن الرياء.' },
+      { id:'r25', level: 4, act: 'حلق اللحية', ctx: 'مسألة خلافية بين أهل العلم', ans: 'حرام (جمهور العلماء)', note: 'الجمهور على التحريم أخذاً بأمر الإعفاء.' },
+      { id:'r26', level: 4, act: 'صيام ست من شوال بعد رمضان', ctx: 'النوافل المقيدة', ans: 'مستحب', note: 'مستحب وله أجر صيام الدهر عند من قال به.' },
+      { id:'r27', level: 4, act: 'الوضوء من لحم الإبل', ctx: 'نواقض الوضوء', ans: 'واجب', note: 'واجب عند جمهور المحدثين والحنابلة لثبوت الأمر به.' },
+      { id:'r28', level: 4, act: 'الشرب قائماً لغير عذر', ctx: 'آداب الطعام والشراب', ans: 'مكروه', note: 'الأفضل الشرب جالساً، ويكره قائماً بلا عذر عند كثير من العلماء.' },
+      { id:'r29', level: 4, act: 'المسابقة على الإبل والخيل والسهام', ctx: 'المسابقات الشرعية', ans: 'مباح', note: 'جائزة بل قد تؤجر بالنية الحسنة لإعداد القوة.' },
+      { id:'r30', level: 4, act: 'قراءة الفاتحة في كل ركعة للمنفرد', ctx: 'أركان الصلاة', ans: 'واجب', note: 'ركن لا تصح الصلاة بدونه عند الجمهور.' },
+      { id:'r31', level: 4, act: 'الاستنجاء باليمين لغير عذر', ctx: 'آداب قضاء الحاجة', ans: 'مكروه', note: 'منهي عنه نهياً يحمله الجمهور على الكراهة.' },
+      { id:'r32', level: 4, act: 'التأمين على المقتنيات الشخصية', ctx: 'مسألة فقهية معاصرة', ans: 'مباح', note: 'تختلف باختلاف نوع العقد والاجتهاد الفقهي.' }
+    ];
+    const RULING_POOL = ['واجب','مستحب','مباح','مكروه','حرام','حرام (جمهور العلماء)'];
+
+    const blankState = () => ({
+      theme: 'dark', accent: 'en-US', rate: 0.94, goal: 20, xp: 0, streak: 0, ok: 0, bad: 0, today: 0,
+      testsDone: 0,
+      subj: { english:{ok:0,bad:0}, math:{ok:0,bad:0}, religion:{ok:0,bad:0} },
+      mastery: {},
+      math: { '+':{c:0,t:0,s:0}, '-':{c:0,t:0,s:0}, '*':{c:0,t:0,s:0}, '/':{c:0,t:0,s:0} },
+      mathMistakes: [],
+      relMistakes: [],
+      history: []
+    });
+
+    let S = load();
+    function load() {
+      try {
+        const d = JSON.parse(localStorage.getItem(KEY) || '{}');
+        const b = blankState();
+        return {
+          ...b, ...d,
+          subj: { ...b.subj, ...(d.subj||{}) },
+          math: { ...b.math, ...(d.math||{}) },
+          mathMistakes: Array.isArray(d.mathMistakes) ? d.mathMistakes : [],
+          relMistakes: Array.isArray(d.relMistakes) ? d.relMistakes : []
+        };
+      } catch { return blankState(); }
+    }
+    function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+
+    let toastTimer = null;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function getRank(xp) {
+      if (xp >= 2500) return 'أسطورة EVT';
+      if (xp >= 1200) return 'متقن متقدم';
+      if (xp >= 500) return 'باحث نشط';
+      if (xp >= 150) return 'متعلم مجتهد';
+      return 'مبتدئ';
+    }
+    function setGoal(n) { S.goal = n; save(); renderDash(); toast(`تم ضبط الهدف اليومي إلى ${n}`); }
+
+    /* Cross-Device Voice Engine (Siri / Apple / Natural US & UK) */
+    const PREFERRED_VOICES = {
+      'en-US': ['siri', 'nicky', 'samantha', 'ava', 'allison', 'aria', 'jenny', 'guy', 'google us english', 'enhanced', 'premium'],
+      'en-GB': ['siri', 'daniel', 'kate', 'martha', 'libby', 'sonia', 'ryan', 'serena', 'google uk english', 'enhanced', 'premium']
+    };
+    let voiceCache = [];
+    function refreshVoices() {
+      if (!('speechSynthesis' in window)) return [];
+      try { voiceCache = window.speechSynthesis.getVoices() || []; } catch (_) {}
+      return voiceCache;
+    }
+    function pickBestVoice(lang) {
+      const voices = refreshVoices();
+      if (!voices.length) return null;
+      const prefix = lang.toLowerCase().slice(0, 5);
+      const exact = voices.filter(v => (v.lang || '').toLowerCase().startsWith(prefix));
+      const pool = exact.length ? exact : voices.filter(v => (v.lang || '').toLowerCase().startsWith('en'));
+      if (!pool.length) return voices[0];
+      const prefs = PREFERRED_VOICES[lang] || [];
+      let best = pool[0], bestScore = -1;
+      for (const v of pool) {
+        const name = (v.name || '').toLowerCase();
+        let sc = 0;
+        if (name.includes('siri')) sc += 120;
+        if (name.includes('natural') || name.includes('neural')) sc += 80;
+        if (name.includes('premium') || name.includes('enhanced')) sc += 70;
+        if (name.includes('apple')) sc += 35;
+        if (name.includes('google')) sc += 25;
+        const pIdx = prefs.findIndex(p => name.includes(p));
+        if (pIdx !== -1) sc += Math.max(10, 50 - pIdx * 4);
+        if (v.localService === true && (name.includes('siri') || name.includes('samantha') || name.includes('daniel'))) sc += 15;
+        if (sc > bestScore) { bestScore = sc; best = v; }
+      }
+      return best;
+    }
+    function updateVoiceLabel() {
+      const el = document.getElementById('voicePickedInfo');
+      if (!el) return;
+      if (!('speechSynthesis' in window)) {
+        el.textContent = 'النطق الصوتي غير مدعوم في هذا المتصفح.';
+        return;
+      }
+      const lang = document.getElementById('enAccent')?.value || S.accent || 'en-US';
+      const v = pickBestVoice(lang);
+      el.textContent = v ? `الصوت النشط: ${v.name} (${v.lang})` : 'جاري تجهيز أصوات الجهاز (المس أي زر لتفعيل الصوت على iOS)...';
+    }
+    if ('speechSynthesis' in window) {
+      refreshVoices();
+      window.speechSynthesis.onvoiceschanged = () => { refreshVoices(); updateVoiceLabel(); };
+      setTimeout(updateVoiceLabel, 350);
+      setTimeout(updateVoiceLabel, 1200);
+    }
+
+    let ttsUnlockDone = false;
+    function unlockSpeechOnce() {
+      if (ttsUnlockDone || !('speechSynthesis' in window)) return;
+      ttsUnlockDone = true;
+      try {
+        refreshVoices();
+        const ping = new SpeechSynthesisUtterance(' ');
+        ping.volume = 0;
+        window.speechSynthesis.speak(ping);
+      } catch (_) {}
+    }
+    document.addEventListener('pointerdown', unlockSpeechOnce, { passive: true });
+    document.addEventListener('touchstart', unlockSpeechOnce, { passive: true });
+
+    function speakWord(text, btnEl) {
+      if (!text || !('speechSynthesis' in window)) return;
+      unlockSpeechOnce();
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+      const lang = document.getElementById('enAccent')?.value || S.accent || 'en-US';
+      const u = new SpeechSynthesisUtterance(text);
+      const best = pickBestVoice(lang);
+      if (best) u.voice = best;
+      u.lang = lang;
+      u.rate = S.rate || 0.94;
+      u.pitch = 1.02;
+      u.volume = 1.0;
+
+      let guard = null;
+      const cleanup = () => {
+        clearTimeout(guard);
+        if (btnEl) btnEl.classList.remove('speaking');
+      };
+      if (btnEl) btnEl.classList.add('speaking');
+      u.onend = cleanup;
+      u.onerror = cleanup;
+      guard = setTimeout(cleanup, 4500);
+
+      try {
+        window.speechSynthesis.speak(u);
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      } catch (_) {
+        cleanup();
+      }
+      updateVoiceLabel();
+    }
+
+    /* Auto-Advance Controller */
+    let autoTimer = null, autoInterval = null, autoPaused = false, autoFn = null, autoLeft = 3, autoBtnId = '', autoPauseBtnId = '';
+    function clearAuto() {
+      clearTimeout(autoTimer); clearInterval(autoInterval);
+      autoTimer = autoInterval = null; autoPaused = false; autoFn = null;
+      if (autoPauseBtnId) document.getElementById(autoPauseBtnId)?.classList.add('hidden');
+    }
+    function toggleAuto() {
+      if (!autoFn) return;
+      autoPaused = !autoPaused;
+      const pb = document.getElementById(autoPauseBtnId), nb = document.getElementById(autoBtnId);
+      if (autoPaused) { clearTimeout(autoTimer); if (pb) pb.textContent='استئناف العدّاد'; if (nb) nb.textContent='التالي'; }
+      else { if (pb) pb.textContent='إيقاف العدّاد'; tickAuto(); }
+    }
+    function tickAuto() {
+      clearTimeout(autoTimer); clearInterval(autoInterval);
+      const nb = document.getElementById(autoBtnId);
+      if (nb) nb.textContent = `التالي (${autoLeft}s)`;
+      autoInterval = setInterval(() => { if (!autoPaused) { autoLeft -= 1; if (nb && autoLeft > 0) nb.textContent = `التالي (${autoLeft}s)`; } }, 1000);
+      autoTimer = setTimeout(() => { clearInterval(autoInterval); if (!autoPaused && autoFn) autoFn(); }, autoLeft * 1000);
+    }
+    function scheduleAuto(fn, nextBtnId, pauseBtnId, seconds = 3) {
+      clearAuto(); autoFn = fn; autoBtnId = nextBtnId; autoPauseBtnId = pauseBtnId; autoLeft = seconds;
+      const pb = document.getElementById(pauseBtnId); if (pb) { pb.classList.remove('hidden'); pb.textContent='إيقاف العدّاد'; }
+      tickAuto();
+    }
+
+    function pickChoice(groupId, btn) { document.querySelectorAll(`#${groupId} .choice-btn`).forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+    function getChoice(groupId) { return document.querySelector(`#${groupId} .choice-btn.active`)?.dataset.val; }
+    function showLauncher(l, q) { clearAuto(); document.getElementById(q).classList.add('hidden'); document.getElementById(l).classList.remove('hidden'); document.getElementById('topBar').style.width = '0%'; }
+
+    /* Splash Sequence: Enter -> Sway -> Full Spin -> Zoom Out */
+    let splashDone = false;
+    let splashTimers = [];
+    function dismissSplash() {
+      if (splashDone) return;
+      splashDone = true;
+      splashTimers.forEach(id => clearTimeout(id));
+      const logo = document.getElementById('splashLogo');
+      const splash = document.getElementById('evtSplash');
+      if (logo) {
+        logo.classList.remove('stage-enter', 'stage-sway');
+        logo.classList.add('stage-spin-out');
+      }
+      setTimeout(() => {
+        if (splash) splash.classList.add('done');
+        document.body.classList.remove('splash-active');
+      }, 680);
+    }
+    (function runSplashSequence() {
+      const logo = document.getElementById('splashLogo');
+      if (!logo) { document.body.classList.remove('splash-active'); return; }
+      requestAnimationFrame(() => logo.classList.add('stage-enter'));
+      splashTimers.push(setTimeout(() => {
+        if (splashDone) return;
+        logo.classList.remove('stage-enter');
+        logo.classList.add('stage-sway');
+      }, 660));
+      splashTimers.push(setTimeout(() => {
+        if (!splashDone) dismissSplash();
+      }, 2460));
+    })();
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', S.theme);
+      document.getElementById('themeBtn').textContent = S.theme === 'dark' ? 'فاتح' : 'داكن';
+      const ac = document.getElementById('enAccent'); if (ac) ac.value = S.accent || 'en-US';
+      const rt = document.getElementById('enRate'); if (rt) rt.value = String(S.rate || 0.94);
+      updateVoiceLabel();
+    }
+    function toggleTheme() { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); }
+
+    function go(view) {
+      clearAuto();
+      document.getElementById('topBar').style.width = '0%';
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('view-' + view).classList.remove('hidden');
+      document.querySelectorAll('header .nav-pill .nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+      if (view === 'dashboard') renderDash();
+      if (view === 'lists') renderLists();
+      if (view === 'math') renderMathBreakdown();
+      if (view === 'english') updateVoiceLabel();
+    }
+
+    const normAr = s => (s||'').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0600-\u06FF\s]/g,'').trim().replace(/\s+/g,' ');
+    function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>Array(b.length+1).fill(0));for(let i=0;i<=a.length;i++)d[i][0]=i;for(let j=0;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=a[i-1]===b[j-1]?d[i-1][j-1]:1+Math.min(d[i-1][j],d[i][j-1],d[i-1][j-1]);return d[a.length][b.length];}
+    function closeMatch(uRaw,tRaw,enWord=''){const u=normAr(uRaw),t=normAr(tRaw);if(!u||u.length<2)return false;const syns=(AR_SYNONYMS[(enWord||'').toLowerCase()]||[]).map(normAr);const targets=[t,...syns].filter(Boolean);if(targets.some(x=>u===x||(u.length>=3&&(x.includes(u)||u.includes(x)))))return true;return targets.some(x=>Math.max(u.length,x.length)>=3&&lev(u,x)<=1);}
+    const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+    function recordAns(subject, ok, xpGain = 15) {
+      if (ok) { S.ok++; S.xp += xpGain; S.today++; S.streak++; S.subj[subject].ok++; }
+      else { S.bad++; S.streak = 0; S.subj[subject].bad++; }
+      save(); renderDash();
+    }
+
+    /* ENGLISH */
+    let enMode='mixed', enQueue=[], enIdx=0, enScore=0, enDone=false, enCur=null, enKind='translate';
+    function getEnDiffPool() {
+      const diff = getChoice('enDiffChoices') || 'easy';
+      if (diff === 'easy') return WORDS.filter(w => w.level <= 2);
+      if (diff === 'medium') return WORDS.filter(w => w.level >= 2 && w.level <= 3);
+      if (diff === 'hard') return WORDS.filter(w => w.level >= 3 && w.level <= 4);
+      return WORDS.filter(w => w.level >= 4);
+    }
+    function startEnQuiz() {
+      clearAuto(); enMode = getChoice('enTypeChoices') || 'mixed';
+      let pool = getEnDiffPool();
+      if (enMode === 'review') { const ids = Object.entries(S.mastery).filter(([,v])=>v.bad>v.ok).map(([k])=>Number(k)); const r = WORDS.filter(w=>ids.includes(w.id)); if(r.length) pool=r; else toast('لا توجد أخطاء محفوظة، تم استخدام القائمة الحالية'); }
+      enQueue = shuffle(pool).slice(0, 12); enIdx = 0; enScore = 0;
+      document.getElementById('enLauncher').classList.add('hidden');
+      document.getElementById('enQuizCard').classList.remove('hidden');
+      renderEnQ();
+    }
+    function renderEnQ() {
+      enDone = false; enCur = enQueue[enIdx];
+      document.getElementById('topBar').style.width = `${((enIdx + 1) / enQueue.length) * 100}%`;
+      enKind = enMode==='mixed'?(enIdx%2===0?'translate':'mcq'):(enMode==='review'?(enIdx%2===0?'translate':'mcq'):enMode);
+      document.getElementById('enMeta').textContent = `سؤال ${enIdx+1} / ${enQueue.length}`;
+      document.getElementById('enScore').textContent = `النقاط: ${enScore}`;
+      document.getElementById('enWord').textContent = enCur.en;
+      document.getElementById('enPos').textContent = `نوع الكلمة: ${enCur.pos} • مستوى ${enCur.level}/5`;
+      document.getElementById('enFb').classList.add('hidden');
+      document.getElementById('enNextBtn').classList.add('hidden');
+      document.getElementById('enPauseBtn').classList.add('hidden');
+      document.getElementById('enCheckBtn').classList.toggle('hidden', enKind==='mcq');
+      const iw=document.getElementById('enInputWrap'), mw=document.getElementById('enMcqWrap');
+      if (enKind==='mcq') {
+        iw.classList.add('hidden'); mw.classList.remove('hidden'); mw.innerHTML='';
+        shuffle([enCur,...shuffle(WORDS.filter(w=>w.id!==enCur.id)).slice(0,3)]).forEach(o=>{
+          const b=document.createElement('button'); b.className='opt'; b.textContent=o.ar;
+          b.onclick=()=>finishEn(o.id===enCur.id, b); mw.appendChild(b);
+        });
+      } else {
+        mw.classList.add('hidden'); iw.classList.remove('hidden');
+        iw.innerHTML = `<input id="enInp" class="input" placeholder="اكتب المعنى بالعربية أو العامية..." onkeydown="if(event.key==='Enter')checkEnTyped()" />`;
+        setTimeout(()=>document.getElementById('enInp')?.focus(), 40);
+      }
+    }
+    function checkEnTyped(){ if(enDone||enKind==='mcq')return; const v=(document.getElementById('enInp')?.value||'').trim(); if(!v)return; finishEn(closeMatch(v,enCur.ar,enCur.en),null); }
+    function finishEn(ok, btn){
+      if(enDone)return; enDone=true;
+      document.querySelectorAll('#enMcqWrap .opt').forEach(b=>b.disabled=true);
+      const inp=document.getElementById('enInp'); if(inp) inp.disabled=true;
+      document.getElementById('enCheckBtn').classList.add('hidden');
+      document.getElementById('enNextBtn').classList.remove('hidden');
+      const m=S.mastery[enCur.id]||{ok:0,bad:0,iv:1};
+      if(ok){enScore++;m.ok++;m.iv=Math.min(30,m.iv*2);if(btn)btn.classList.add('ok');}else{m.bad++;m.iv=1;if(btn)btn.classList.add('bad');}
+      S.mastery[enCur.id]=m; recordAns('english',ok,15);
+      const fb=document.getElementById('enFb'); fb.className='fb '+(ok?'ok':'bad');
+      fb.innerHTML=`<strong>${ok?'أحسنت — إجابة صحيحة (+15 XP)':'المعنى الصحيح: '+enCur.ar}</strong><div style="font-size:13px;margin-top:4px;"><span dir="ltr" style="font-family:Inter,sans-serif;">${enCur.exEn}</span> — ${enCur.exAr}</div>`;
+      scheduleAuto(nextEnQuestion,'enNextBtn','enPauseBtn',3);
+    }
+    function nextEnQuestion(){
+      clearAuto();
+      if(enIdx+1<enQueue.length){enIdx++;renderEnQ();}
+      else{const pct=Math.round((enScore/enQueue.length)*100);S.testsDone++;S.history.unshift({s:'الإنجليزية',d:`${pct}%`,t:new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})});S.history=S.history.slice(0,12);save();toast(`اكتمل اختبار الإنجليزية (${pct}%)`);showLauncher('enLauncher','enQuizCard');}
+    }
+
+    /* MATH */
+    let mOp='all', mCur=null, mStart=0, mIdx=0, mExamScore=0, mIsExam=false, mIsMistakes=false, mMistakeQueue=[], mDone=false;
+    function buildPad(){const w=document.getElementById('keypad');w.innerHTML='';['7','8','9','4','5','6','1','2','3','-','0','.'].forEach(k=>{const b=document.createElement('button');b.className='key';b.textContent=k;b.onclick=()=>{if(!mDone)document.getElementById('mathAns').value+=k;};w.appendChild(b);});}
+    function backspaceMath(){if(!mDone){const el=document.getElementById('mathAns');el.value=el.value.slice(0,-1);}}
+    function startMathSession(){
+      clearAuto();
+      const t=getChoice('mathTypeChoices')||'all';
+      mIsExam=(t==='exam'); mIsMistakes=(t==='mistakes');
+      if(mIsMistakes){
+        if(!S.mathMistakes.length){toast('لا توجد أخطاء رياضيات محفوظة بعد');return;}
+        mMistakeQueue=shuffle(S.mathMistakes).slice(0,10);
+      }
+      mOp=(mIsExam||mIsMistakes)?'all':t;
+      mIdx=0; mExamScore=0;
+      document.getElementById('mathLauncher').classList.add('hidden');
+      document.getElementById('mathQuizGrid').classList.remove('hidden');
+      newMathProblem();
+    }
+
+    function generateMathByStrength(diff, op){
+      if (diff === 'impossible') {
+        const mode = Math.floor(Math.random() * 4);
+        if (mode === 0) {
+          const b = Math.floor(Math.random()*6)+3, m = Math.floor(Math.random()*45)+18, k = Math.floor(Math.random()*12)+4;
+          const p1 = Math.pow(b,3), p2 = m*k;
+          return { op:'*', power:10, ans: p1 + p2, eq: `${b}³ + (${m} × ${k}) = ?`, steps: `${b}³ = ${p1}، و (${m}×${k}) = ${p2}، المجموع = ${p1+p2}` };
+        }
+        if (mode === 1) {
+          const x = Math.floor(Math.random()*17)+12, y = Math.floor(Math.random()*9)+4, z = Math.floor(Math.random()*13)+5, sub = Math.floor(Math.random()*85)+25;
+          const p1 = x*y, p2 = z*z;
+          return { op:'-', power:9, ans: p1 + p2 - sub, eq: `(${x} × ${y}) + ${z}² − ${sub} = ?`, steps: `${x}×${y}=${p1}، ${z}²=${p2}، ثم ناقص ${sub}` };
+        }
+        if (mode === 2) {
+          const d = Math.floor(Math.random()*7)+6, q = Math.floor(Math.random()*28)+14, c = Math.floor(Math.random()*140)+60;
+          const half = (d*q)/2;
+          return { op:'/', power:10, ans: half + c, eq: `((${d*q} ÷ 2) + ${c}) = ?`, steps: `${d*q} ÷ 2 = ${half}، ثم + ${c}` };
+        }
+        const a = Math.floor(Math.random()*12)+5, b = Math.floor(Math.random()*9)+4;
+        return { op:'*', power:10, ans: a*a*2 - b*b, eq: `2(${a}²) − ${b}² = ?`, steps: `2(${a*a}) − ${b*b} = ${a*a*2 - b*b}` };
+      }
+      if (diff === 'hard') {
+        if (op === '+' || (op === 'all' && Math.random() < 0.25)) {
+          const a = Math.floor(Math.random()*450)+180, b = Math.floor(Math.random()*450)+180;
+          return { op:'+', power:6, ans:a+b, eq:`${a} + ${b} = ?`, steps:`جمع المئات ثم العشرات ثم الآحاد` };
+        }
+        if (op === '-' || (op === 'all' && Math.random() < 0.25)) {
+          const a = Math.floor(Math.random()*650)+300, b = Math.floor(Math.random()*280)+90;
+          return { op:'-', power:7, ans:a-b, eq:`${a} − ${b} = ?`, steps:`اطرح ${b} من ${a}` };
+        }
+        if (op === '/' || (op === 'all' && Math.random() < 0.25)) {
+          const b = Math.floor(Math.random()*15)+9, q = Math.floor(Math.random()*24)+12;
+          return { op:'/', power:8, ans:q, eq:`${b*q} ÷ ${b} = ?`, steps:`${b} × ${q} = ${b*q}` };
+        }
+        const x = Math.floor(Math.random()*16)+12, y = Math.floor(Math.random()*11)+6, z = Math.floor(Math.random()*35)+15;
+        return { op:'*', power:8, ans:x*y+z, eq:`(${x} × ${y}) + ${z} = ?`, steps:`${x}×${y}=${x*y} ثم + ${z}` };
+      }
+      if (diff === 'medium') {
+        const ops = op === 'all' ? ['+','-','*','/'] : [op];
+        const chosen = ops[Math.floor(Math.random()*ops.length)];
+        if (chosen === '+') { const a=Math.floor(Math.random()*90)+35, b=Math.floor(Math.random()*90)+25; return { op:'+', power:3, ans:a+b, eq:`${a} + ${b} = ?`, steps:`${a}+${b}` }; }
+        if (chosen === '-') { const a=Math.floor(Math.random()*140)+70, b=Math.floor(Math.random()*65)+15; return { op:'-', power:4, ans:a-b, eq:`${a} − ${b} = ?`, steps:`${a}−${b}` }; }
+        if (chosen === '*') { const a=Math.floor(Math.random()*10)+6, b=Math.floor(Math.random()*10)+5; return { op:'*', power:5, ans:a*b, eq:`${a} × ${b} = ?`, steps:`${a}×${b}` }; }
+        const b=Math.floor(Math.random()*8)+4, q=Math.floor(Math.random()*12)+4; return { op:'/', power:5, ans:q, eq:`${b*q} ÷ ${b} = ?`, steps:`${b}×${q}=${b*q}` };
+      }
+      const ops = op === 'all' ? ['+','-','*','/'] : [op];
+      const chosen = ops[Math.floor(Math.random()*ops.length)];
+      if (chosen === '+') { const a=Math.floor(Math.random()*12)+1, b=Math.floor(Math.random()*12)+1; return { op:'+', power:1, ans:a+b, eq:`${a} + ${b} = ?`, steps:`${a}+${b}` }; }
+      if (chosen === '-') { let a=Math.floor(Math.random()*15)+4, b=Math.floor(Math.random()*10)+1; if(b>a)[a,b]=[b,a]; return { op:'-', power:1, ans:a-b, eq:`${a} − ${b} = ?`, steps:`${a}−${b}` }; }
+      if (chosen === '*') { const a=Math.floor(Math.random()*7)+2, b=Math.floor(Math.random()*7)+2; return { op:'*', power:2, ans:a*b, eq:`${a} × ${b} = ?`, steps:`${a}×${b}` }; }
+      const b=Math.floor(Math.random()*5)+2, q=Math.floor(Math.random()*6)+2; return { op:'/', power:2, ans:q, eq:`${b*q} ÷ ${b} = ?`, steps:`${b}×${q}=${b*q}` };
+    }
+
+    function newMathProblem(){
+      clearAuto(); mDone=false;
+      const diff = getChoice('mathDiffChoices') || 'easy';
+      if (mIsMistakes) {
+        if (mIdx >= mMistakeQueue.length) { showLauncher('mathLauncher','mathQuizGrid'); return; }
+        mCur = mMistakeQueue[mIdx];
+        document.getElementById('topBar').style.width = `${((mIdx + 1) / mMistakeQueue.length) * 100}%`;
+        document.getElementById('mathProg').textContent = `مراجعة ${mIdx+1} / ${mMistakeQueue.length}`;
+      } else {
+        mIdx++;
+        mCur = generateMathByStrength(diff, mOp);
+        document.getElementById('topBar').style.width = mIsExam ? `${(Math.min(mIdx,10)/10)*100}%` : '35%';
+        document.getElementById('mathProg').textContent = mIsExam ? `اختبار ${Math.min(mIdx,10)} / 10` : `مسألة ${mIdx}`;
+      }
+      mStart = performance.now();
+      document.getElementById('mathPowerChip').textContent = `قوة: ${mCur.power || 2}/10`;
+      document.getElementById('mathEq').textContent = mCur.eq;
+      const inp=document.getElementById('mathAns'); inp.value=''; inp.disabled=false;
+      document.getElementById('mathCheckBtn').disabled=false;
+      document.getElementById('mathNextBtn').classList.add('hidden');
+      document.getElementById('mathPauseBtn').classList.add('hidden');
+      document.getElementById('mathFb').classList.add('hidden');
+    }
+    function nextMathAction(){
+      clearAuto();
+      if(mIsMistakes){ mIdx++; newMathProblem(); return; }
+      if(mIsExam&&mIdx>=10){
+        S.testsDone++;
+        S.history.unshift({s:'الرياضيات',d:`اختبار ${mExamScore}/10`,t:new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})});
+        S.history=S.history.slice(0,12); save();
+        toast(`اكتمل اختبار الرياضيات: ${mExamScore} / 10`);
+        showLauncher('mathLauncher','mathQuizGrid');
+      } else newMathProblem();
+    }
+    function checkMath(){
+      if(mDone)return; const inp=document.getElementById('mathAns'); const raw=inp.value.trim(); if(raw==='')return;
+      mDone=true; inp.disabled=true; document.getElementById('mathCheckBtn').disabled=true; document.getElementById('mathNextBtn').classList.remove('hidden');
+      const sec=Number(((performance.now()-mStart)/1000).toFixed(1)); document.getElementById('mathTime').textContent=sec+'s';
+      const ok=Math.abs(Number(raw)-mCur.ans)<0.001; const st=S.math[mCur.op||'+']; st.t++; st.s+=sec;
+      if(ok){
+        st.c++; mExamScore++;
+        S.mathMistakes = S.mathMistakes.filter(x => x.eq !== mCur.eq);
+      } else {
+        if (!S.mathMistakes.some(x => x.eq === mCur.eq)) {
+          S.mathMistakes.unshift({ op:mCur.op||'+', power:mCur.power||2, eq:mCur.eq, ans:mCur.ans, steps:mCur.steps||'' });
+          S.mathMistakes = S.mathMistakes.slice(0, 25);
+        }
+      }
+      const xpGain = 8 + (mCur.power || 2) * 2;
+      recordAns('math',ok,xpGain);
+      const fb=document.getElementById('mathFb'); fb.className='fb '+(ok?'ok':'bad');
+      fb.innerHTML=`<strong>${ok?`صحيح في ${sec}s (+${xpGain} XP)`:`الحل الصحيح: ${mCur.ans}`}</strong>${mCur.steps?`<div style="font-size:12.5px;color:var(--muted);margin-top:4px;">الشرح: ${mCur.steps}</div>`:''}`;
+      if(mIsExam&&mIdx>=10)fb.innerHTML+=`<div style="margin-top:6px;font-weight:800;color:var(--gold-bright);">اكتمل الاختبار: ${mExamScore} / 10</div>`;
+      renderMathBreakdown(); scheduleAuto(nextMathAction,'mathNextBtn','mathPauseBtn',3);
+    }
+    function renderMathBreakdown(){
+      const names={'+':'الجمع (+)','-':'الطرح (−)','*':'الضرب (×)','/':'القسمة (÷)'};
+      const w=document.getElementById('mathBreakdown'); w.innerHTML='';
+      Object.entries(S.math).forEach(([op,v])=>{const pct=v.t?Math.round((v.c/v.t)*100):0;const avg=v.t?(v.s/v.t).toFixed(1):'0.0';w.innerHTML+=`<div class="row"><div><strong>${names[op]}</strong><div style="font-size:12px;color:var(--muted);">متوسط: ${avg}s</div></div><span class="chip ${pct>=80?'ok':v.t&&pct<50?'bad':'sky'}">${pct}% (${v.c}/${v.t})</span></div>`;});
+    }
+
+    /* RELIGION */
+    let relMode='quran', relDeck=[], relIdx=0, relScore=0, relDone=false;
+    function religionStrength(item){
+      let base = item.level * 2;
+      if (item.kind === 'quran' && item.mode === 'complete') base += 1;
+      if (item.kind === 'rulings' && item.ans.includes('جمهور')) base += 2;
+      return Math.min(10, Math.max(1, base));
+    }
+    function startRelSession(){
+      clearAuto(); relMode = getChoice('relTypeChoices') || 'quran';
+      if (relMode === 'mistakes') {
+        if (!S.relMistakes.length) { toast('لا توجد أخطاء دينية محفوظة بعد'); return; }
+        relDeck = [...S.relMistakes];
+      } else {
+        const diff = getChoice('relDiffChoices') || 'easy';
+        let list = [];
+        if (relMode==='quran'||relMode==='all') list.push(...QURAN.map(q=>({kind:'quran',...q})));
+        if (relMode==='rulings'||relMode==='all') list.push(...RULINGS.map(r=>({kind:'rulings',...r})));
+        list = list.map(it => ({ ...it, strength: religionStrength(it) })).sort((a,b) => a.strength - b.strength);
+
+        const filtered = diff==='easy' ? list.filter(x=>x.strength<=3)
+          : diff==='medium' ? list.filter(x=>x.strength>=4&&x.strength<=6)
+          : diff==='hard' ? list.filter(x=>x.strength>=6&&x.strength<=8)
+          : list.filter(x=>x.strength>=8);
+
+        relDeck = (filtered.length ? filtered : list).slice().sort((a,b)=>a.strength-b.strength);
+      }
+      relIdx = 0; relScore = 0;
+      document.getElementById('relLauncher').classList.add('hidden');
+      document.getElementById('relQuizCard').classList.remove('hidden');
+      renderRelQ();
+    }
+    function renderRelQ(){
+      clearAuto(); relDone = false; const cur = relDeck[relIdx];
+      document.getElementById('topBar').style.width = `${((relIdx + 1) / relDeck.length) * 100}%`;
+      document.getElementById('relBadge').textContent = `${cur.kind==='quran'?'القرآن الكريم':'أحكام الأفعال'} • ${relMode}`;
+      document.getElementById('relPowerChip').textContent = `قوة: ${cur.strength || 3}/10`;
+      document.getElementById('relMeta').textContent = `${relIdx+1} / ${relDeck.length}`;
+      document.getElementById('relFb').classList.add('hidden');
+      document.getElementById('relNextBtn').classList.add('hidden');
+      document.getElementById('relPauseBtn').classList.add('hidden');
+      const ow=document.getElementById('relOpts'); ow.innerHTML='';
+      if(cur.kind==='quran'){
+        document.getElementById('relSubTag').textContent = cur.mode==='surah'?'ما اسم السورة؟':'أكمل الآية';
+        document.getElementById('relPrompt').textContent = cur.prompt; document.getElementById('relCtx').textContent = '';
+        shuffle(cur.opts).forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>finishRel(o===cur.ans,b,cur,cur.ans,`السورة: ${cur.surah}`);ow.appendChild(b);});
+      }else{
+        document.getElementById('relSubTag').textContent = 'أحكام تكليفية';
+        document.getElementById('relPrompt').textContent = cur.act; document.getElementById('relCtx').textContent = cur.ctx;
+        shuffle([...new Set([cur.ans,...shuffle(RULING_POOL.filter(x=>x!==cur.ans)).slice(0,3)])]).forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>finishRel(o===cur.ans,b,cur,cur.ans,cur.note);ow.appendChild(b);});
+      }
+    }
+    function finishRel(ok,btn,cur,ans,note){
+      if(relDone)return; relDone=true; document.querySelectorAll('#relOpts .opt').forEach(b=>b.disabled=true); btn.classList.add(ok?'ok':'bad');
+      const xpGain = 10 + (cur.strength||2);
+      if(ok){
+        relScore++;
+        S.relMistakes = S.relMistakes.filter(x => x.id !== cur.id);
+      } else if (!S.relMistakes.some(x => x.id === cur.id)) {
+        S.relMistakes.unshift(cur);
+        S.relMistakes = S.relMistakes.slice(0, 25);
+      }
+      recordAns('religion',ok,xpGain);
+      const fb=document.getElementById('relFb'); fb.className='fb '+(ok?'ok':'bad');
+      fb.innerHTML=`<strong>${ok?`أحسنت (+${xpGain} XP)`:'الصواب: '+ans}</strong><div style="font-size:13px;margin-top:4px;">${note}</div>`;
+      document.getElementById('relNextBtn').classList.remove('hidden'); scheduleAuto(nextRelQuestion,'relNextBtn','relPauseBtn',3);
+    }
+    function nextRelQuestion(){
+      clearAuto();
+      if(relIdx+1<relDeck.length){relIdx++;renderRelQ();}
+      else{const pct=Math.round((relScore/relDeck.length)*100);S.testsDone++;S.history.unshift({s:'الدين',d:`${pct}%`,t:new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})});S.history=S.history.slice(0,12);save();toast(`اكتمل اختبار الدين (${pct}%)`);showLauncher('relLauncher','relQuizCard');}
+    }
+
+    function renderLists(){
+      const bad=document.getElementById('badList'), good=document.getElementById('goodList'), mis=document.getElementById('mistakesList');
+      bad.innerHTML=''; good.innerHTML=''; mis.innerHTML='';
+      WORDS.forEach(w=>{const m=S.mastery[w.id];if(!m)return;if(m.bad>m.ok)bad.innerHTML+=`<div class="row"><strong>${w.en} — ${w.ar}</strong><span class="chip bad">${m.bad}</span></div>`;else if(m.ok>=2)good.innerHTML+=`<div class="row"><strong>${w.en} — ${w.ar}</strong><span class="chip ok">متقنة</span></div>`;});
+      S.mathMistakes.forEach(x=>mis.innerHTML+=`<div class="row"><div><strong>${x.eq}</strong><div style="font-size:12px;color:var(--muted);">الحل: ${x.ans}</div></div><span class="chip sky">رياضيات</span></div>`);
+      S.relMistakes.forEach(x=>mis.innerHTML+=`<div class="row"><div><strong>${x.prompt || x.act}</strong><div style="font-size:12px;color:var(--muted);">الصواب: ${x.ans}</div></div><span class="chip ok">دين</span></div>`);
+      if(!bad.innerHTML)bad.innerHTML='<p style="color:var(--muted);font-size:14px;">لا توجد كلمات متعثرة.</p>';
+      if(!mis.innerHTML)mis.innerHTML='<p style="color:var(--muted);font-size:14px;">لا توجد أخطاء محفوظة في الرياضيات أو الدين.</p>';
+      if(!good.innerHTML)good.innerHTML='<p style="color:var(--muted);font-size:14px;">أكمل إجابات صحيحة لتظهر هنا.</p>';
+    }
+    function renderChart(){
+      const data=[{label:'الإنجليزية',ok:S.subj.english.ok,bad:S.subj.english.bad,color:'#f7c95c'},{label:'الرياضيات',ok:S.subj.math.ok,bad:S.subj.math.bad,color:'#38bdf8'},{label:'الدين',ok:S.subj.religion.ok,bad:S.subj.religion.bad,color:'#10b981'}];
+      const bars=data.map((d,i)=>{const tot=d.ok+d.bad,pct=tot?Math.round((d.ok/tot)*100):0,x=40+i*110,h=Math.round((pct/100)*130);return `<rect x="${x}" y="${150-h}" width="54" height="${h}" rx="8" fill="${d.color}"/><text x="${x+27}" y="${144-h}" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="800">${pct}%</text><text x="${x+27}" y="172" text-anchor="middle" fill="var(--muted)" font-size="12" font-weight="700">${d.label}</text>`;}).join('');
+      document.getElementById('statsChartWrap').innerHTML=`<svg viewBox="0 0 380 185" style="width:100%;height:auto;"><line x1="25" y1="150" x2="355" y2="150" stroke="var(--line)" stroke-width="2"/>${bars}</svg>`;
+    }
+    function renderDash(){
+      const tot=S.ok+S.bad,rate=tot?Math.round((S.ok/tot)*100):0;
+      document.getElementById('rankBadge').textContent = `الرتبة: ${getRank(S.xp)}`;
+      const goal = S.goal || 20;
+      const gPct = Math.min(100, Math.round((S.today / goal) * 100));
+      document.getElementById('goalLabel').textContent = `${S.today} / ${goal}`;
+      document.getElementById('goalBar').style.width = gPct + '%';
+      document.getElementById('mXp').textContent=S.xp;document.getElementById('mRate').textContent=rate+'%';document.getElementById('mOk').textContent=S.ok;document.getElementById('mBad').textContent=S.bad;
+      document.getElementById('mTests').textContent=S.testsDone;document.getElementById('mStreak').textContent=S.streak;
+      document.getElementById('todayBadge').textContent=`تعلمت اليوم: ${S.today}`;
+      const mastered=Object.values(S.mastery).filter(v=>v.ok>=2&&v.ok>=v.bad).length,pct=Math.round((mastered/WORDS.length)*100);
+      document.getElementById('dashEnBar').style.width=pct+'%';document.getElementById('dashEnText').textContent=`نسبة إتقان الإنجليزية: ${pct}% (${mastered}/${WORDS.length})`;
+      const names={english:'الإنجليزية',math:'الرياضيات',religion:'الدين'};
+      document.getElementById('subjectStatsBox').innerHTML=Object.entries(S.subj).map(([k,v])=>{const t=v.ok+v.bad,p=t?Math.round((v.ok/t)*100):0;return `<div class="row" style="margin-bottom:6px;"><strong>${names[k]}</strong><span class="chip sky">${v.ok} صح • ${v.bad} خطأ (${p}%)</span></div>`;}).join('');
+      renderChart();
+      const hb=document.getElementById('historyBox');
+      hb.innerHTML=S.history.length?S.history.map(h=>`<div class="row"><strong>${h.s} — ${h.d}</strong><span style="font-size:12px;color:var(--muted);">${h.t}</span></div>`).join(''):'<p style="color:var(--muted);font-size:14px;">لا يوجد سجل اختبارات بعد.</p>';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById('enQuizCard').classList.contains('hidden')) {
+        if (e.key.toLowerCase() === 'r') speakWord(enCur?.en, document.getElementById('enAudioBtn'));
+        if (e.key === 'Enter' && !document.getElementById('enNextBtn').classList.contains('hidden')) nextEnQuestion();
+        const opts = [...document.querySelectorAll('#enMcqWrap .opt:not(:disabled)')];
+        const idx = Number(e.key) - 1;
+        if (idx >= 0 && opts[idx]) opts[idx].click();
+      } else if (!document.getElementById('relQuizCard').classList.contains('hidden')) {
+        if (e.key === 'Enter' && !document.getElementById('relNextBtn').classList.contains('hidden')) nextRelQuestion();
+        const opts = [...document.querySelectorAll('#relOpts .opt:not(:disabled)')];
+        const idx = Number(e.key) - 1;
+        if (idx >= 0 && opts[idx]) opts[idx].click();
+      } else if (!document.getElementById('mathQuizGrid').classList.contains('hidden')) {
+        if (e.key === 'Enter' && !document.getElementById('mathNextBtn').classList.contains('hidden')) nextMathAction();
+      }
+    });
+
+    applyTheme(); buildPad(); renderMathBreakdown(); renderDash();
+  </script>
+</body>
+</html>
